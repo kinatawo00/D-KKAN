@@ -1,0 +1,304 @@
+<script>
+/* Ortak araçlar: duvardaki kapı / kolon / girinti / engeller ve 3D görünüm (three.js).
+   Çelik raf, hafif rack ve market rafı hesaplayıcıları kullanır. */
+(function () {
+  if (window.AcarRafOrtak) return;
+  var O = {};
+
+  // ---- ENGELLER
+  // tip: kapi | kolon | girinti | engel. x: duvarın başından (cm), g: genişlik, d: derinlik, h: yükseklik (diğer engel)
+  O.TIPLER = {
+    kapi:    { ad: "Kapı", g: 90, d: 0 },
+    kolon:   { ad: "Kolon / çıkıntı", g: 40, d: 30 },
+    girinti: { ad: "Girinti (niş)", g: 120, d: 30 },
+    engel:   { ad: "Diğer engel (radyatör, pano vb.)", g: 80, d: 15, h: 70 }
+  };
+  O.yeniEngel = function (tip, W) {
+    var T = O.TIPLER[tip] || O.TIPLER.kolon;
+    return { tip: tip, x: Math.max(0, Math.round(((W || 300) - T.g) / 2)), g: T.g, d: T.d, h: T.h || 0, duvar: 0 };
+  };
+  // duvar üzerinde geçerli (duvar içine kırpılmış) engeller
+  O.kirp = function (liste, W) {
+    return (liste || []).map(function (e) {
+      var x = Math.max(0, Math.min(W, +e.x || 0));
+      return { tip: e.tip, x: x, g: Math.min(+e.g || 0, W - x), d: +e.d || 0, h: +e.h || 0 };
+    }).filter(function (e) { return e.g > 0; });
+  };
+  // [bas, son] aralığını engellere göre bölümlere ayırır. Kapı, kolon ve diğer engellerin önüne raf konmaz;
+  // girinti ayrı bölüm olur (zk: duvardan geri çekilme, cm, eksi).
+  O.bolumler = function (W, bas, son, liste) {
+    var l = son > bas ? [{ bas: bas, son: son, zk: 0 }] : [];
+    function cikar(s, e) {
+      var y = [];
+      l.forEach(function (q) {
+        if (e <= q.bas || s >= q.son) { y.push(q); return; }
+        if (s > q.bas) y.push({ bas: q.bas, son: s, zk: q.zk, ad: q.ad });
+        if (e < q.son) y.push({ bas: e, son: q.son, zk: q.zk, ad: q.ad });
+      });
+      l = y;
+    }
+    function bol(s, e, zk, ad) {
+      var y = [];
+      l.forEach(function (q) {
+        if (e <= q.bas || s >= q.son) { y.push(q); return; }
+        if (s > q.bas) y.push({ bas: q.bas, son: s, zk: q.zk });
+        y.push({ bas: Math.max(s, q.bas), son: Math.min(e, q.son), zk: zk, ad: ad });
+        if (e < q.son) y.push({ bas: e, son: q.son, zk: q.zk });
+      });
+      l = y;
+    }
+    O.kirp(liste, W).forEach(function (e) {
+      if (e.tip === "girinti") bol(e.x, e.x + e.g, -e.d, "Girinti içi"); else cikar(e.x, e.x + e.g);
+    });
+    return l.filter(function (p) { return p.son - p.bas > 0.01; });
+  };
+  O.yazi = function (e) {
+    var T = O.TIPLER[e.tip] || {};
+    return T.ad + ": başından " + e.x + " cm, genişlik " + e.g + " cm" + (e.tip !== "kapi" ? ", derinlik " + e.d + " cm" : "") + (e.tip === "engel" ? ", yükseklik " + e.h + " cm" : "");
+  };
+
+  // Giriş formu. on: sınıf ön eki (ör. "rh"), anahtar: data-eg değerinin başı (ör. duvar no),
+  // duvarSayisi verilirse her satırda "Hangi duvarda?" seçimi olur. tipler: izin verilen tipler.
+  O.form = function (on, anahtar, liste, secenek) {
+    secenek = secenek || {};
+    var tipler = secenek.tipler || ["kapi", "kolon", "girinti", "engel"];
+    var html = liste.map(function (e, j) {
+      var k = anahtar + "|" + j + "|";
+      var duvarSec = "";
+      if (secenek.duvarSayisi) {
+        var o = "";
+        for (var q = 0; q < secenek.duvarSayisi; q++) o += '<option value="' + q + '"' + (e.duvar === q ? " selected" : "") + ">" + (q + 1) + ". duvar</option>";
+        duvarSec = '<label class="' + on + '-f">Hangi duvarda?<select data-eg="' + k + 'duvar">' + o + "</select></label>";
+      }
+      return '<div class="' + on + '-eg"><div class="' + on + '-g">' +
+        '<label class="' + on + '-f">Ne var?<select data-eg="' + k + 'tip">' + tipler.map(function (t) { return '<option value="' + t + '"' + (e.tip === t ? " selected" : "") + ">" + O.TIPLER[t].ad + "</option>"; }).join("") + "</select></label>" +
+        duvarSec +
+        '<label class="' + on + '-f">Duvarın başından (cm)<input type="number" inputmode="numeric" min="0" data-eg="' + k + 'x" value="' + e.x + '"></label>' +
+        '<label class="' + on + '-f">Genişlik (cm)<input type="number" inputmode="numeric" min="0" data-eg="' + k + 'g" value="' + e.g + '"></label>' +
+        (e.tip === "kapi" ? "" : '<label class="' + on + '-f">' + (e.tip === "girinti" ? "Derinlik: duvardan içeri (cm)" : "Derinlik: duvardan dışarı (cm)") + '<input type="number" inputmode="numeric" min="0" data-eg="' + k + 'd" value="' + e.d + '"></label>') +
+        (e.tip === "engel" ? '<label class="' + on + '-f">Yükseklik (cm)<input type="number" inputmode="numeric" min="0" data-eg="' + k + 'h" value="' + e.h + '"></label>' : "") +
+        '</div><button type="button" class="' + on + '-egsil" data-egsil="' + anahtar + "|" + j + '">Kaldır</button></div>';
+    }).join("");
+    return html + '<button type="button" class="' + on + '-egekle" data-egekle="' + anahtar + '">+ ' + (secenek.dugme || "Kapı, kolon, girinti veya engel ekle") + "</button>";
+  };
+  O.css = function (P, on) {
+    return [
+      P + " ." + on + "-eg{border-top:1px dashed var(--ln);padding-top:10px;margin-top:10px}",
+      P + " ." + on + "-egsil{margin-top:8px;color:#c0392b}",
+      P + " ." + on + "-egekle{margin-top:10px;font-weight:700;color:var(--a);border-color:var(--a);padding:8px 14px}",
+      P + " ." + on + "-3dc{border-radius:10px;overflow:hidden;background:#eef0f2;touch-action:none;min-height:200px;margin-top:10px}",
+      P + " ." + on + "-3dc canvas{display:block;width:100%;outline:none}",
+      P + " ." + on + "-3dsec{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}",
+      P + " ." + on + "-3dsec button.on{border-color:var(--a);background:#fff5ee;font-weight:700}"
+    ].join("");
+  };
+  // Form olayları: değişiklik varsa liste günceller ve true döner. bul(anahtar) -> engel listesi
+  // islem: "yaz" (input/change), "ekle", "sil". Dönen değer: { yenidenCiz: form yeniden çizilmeli mi }
+  O.olay = function (e, bul, W, varsayilanTip) {
+    var t = e.target, k;
+    if (e.type === "click") {
+      var ekle = t.closest && t.closest("[data-egekle]"), sil = t.closest && t.closest("[data-egsil]");
+      if (ekle) { var L = bul(ekle.dataset.egekle); L.push(O.yeniEngel(varsayilanTip || "kolon", W(ekle.dataset.egekle))); return { yenidenCiz: true }; }
+      if (sil) { k = sil.dataset.egsil.split("|"); bul(k[0]).splice(+k[1], 1); return { yenidenCiz: true }; }
+      return null;
+    }
+    if (!t.dataset || !t.dataset.eg) return null;
+    if (e.type === "input" && t.tagName === "SELECT") return null;
+    if (e.type === "change" && t.tagName === "INPUT") return null;
+    k = t.dataset.eg.split("|");
+    var en = bul(k[0])[+k[1]], alan = k[2];
+    if (!en) return null;
+    if (alan === "tip") {
+      var T = O.TIPLER[t.value];
+      en.tip = t.value; en.g = T.g; en.d = T.d; en.h = T.h || 0;
+      return { yenidenCiz: true };
+    }
+    var v = parseFloat(String(t.value).replace(",", "."));
+    en[alan] = alan === "duvar" ? +t.value : (isNaN(v) ? 0 : Math.min(3000, Math.max(0, v)));
+    return { yenidenCiz: false };
+  };
+
+  // Önden (eğik) çizim için engeller. pa(x, h, z): yerden yükseklik h, duvardan uzaklık z için ekran noktası.
+  O.svgEngeller = function (liste, W, H, pa, fs) {
+    function r1(n) { return Math.round(n * 10) / 10; }
+    function poly(pts, fill, ek) { return '<polygon points="' + pts.map(function (q) { return r1(q[0]) + "," + r1(q[1]); }).join(" ") + '" fill="' + fill + '"' + (ek || "") + "/>"; }
+    function yazi(x, y, t, s, renk, ek) { return '<text x="' + r1(x) + '" y="' + r1(y) + '" font-size="' + r1(s) + '" fill="' + renk + '"' + (ek || "") + ">" + t + "</text>"; }
+    var s = "";
+    O.kirp(liste, W).forEach(function (e) {
+      var a = e.x, b = e.x + e.g, m;
+      if (e.tip === "kapi") {
+        var kh = Math.min(H, 205);
+        s += poly([pa(a, 0, 0), pa(b, 0, 0), pa(b, kh, 0), pa(a, kh, 0)], "#dce8f5", ' stroke="#2b6cb0" stroke-width="1.5"');
+        m = pa((a + b) / 2, kh * 0.82, 0);
+        s += yazi(m[0], m[1], "KAPI", fs * 0.75, "#2b6cb0", ' text-anchor="middle" font-weight="700"') + yazi(m[0], m[1] + fs * 0.9, e.g + " cm", fs * 0.7, "#2b6cb0", ' text-anchor="middle" font-weight="700"');
+      } else if (e.tip === "girinti") {
+        s += poly([pa(a, 0, 0), pa(b, 0, 0), pa(b, H, 0), pa(a, H, 0)], "#e9e6e0", ' stroke="#bdb6ab" stroke-dasharray="5 4"');
+        m = pa((a + b) / 2, H - 12, 0);
+        s += yazi(m[0], m[1], "girinti " + e.g + " × " + e.d, fs * 0.62, "#8a8378", ' text-anchor="middle"');
+      } else {
+        var hh = e.tip === "kolon" ? H : Math.max(1, e.h), on = e.tip === "kolon" ? "#c9ced3" : "#d5dee2", yan = e.tip === "kolon" ? "#a9b0b6" : "#b8c5cb";
+        s += poly([pa(b, 0, e.d), pa(b, 0, 0), pa(b, hh, 0), pa(b, hh, e.d)], yan);
+        s += poly([pa(a, hh, 0), pa(b, hh, 0), pa(b, hh, e.d), pa(a, hh, e.d)], yan);
+        s += poly([pa(a, 0, e.d), pa(b, 0, e.d), pa(b, hh, e.d), pa(a, hh, e.d)], on, ' stroke="#8d949a" stroke-width=".8"');
+        m = pa((a + b) / 2, e.tip === "kolon" ? hh - 15 : hh - 8, e.d);
+        s += yazi(m[0], m[1], (e.tip === "kolon" ? "kolon " : "engel ") + e.g + " × " + e.d, fs * 0.58, "#4d545a", ' text-anchor="middle"');
+      }
+    });
+    return s;
+  };
+
+  // ---- 3D GÖRÜNÜM
+  var KUTUPHANE = ["https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"];
+  function betik(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function kutuphane() {
+    if (window.THREE && window.THREE.OrbitControls) return Promise.resolve();
+    return (window.THREE ? Promise.resolve() : betik(KUTUPHANE[0])).then(function () { return window.THREE.OrbitControls ? null : betik(KUTUPHANE[1]); });
+  }
+  var IPUCU = "Döndürmek için sürükleyin · yakınlaştırmak için fare tekerleği ya da iki parmak · kaydırmak için sağ tık ya da iki parmakla sürükleyin.";
+
+  // Görüntüleyici: kap içine düğme, (çok duvarlıysa) duvar seçimi, tuval ve ipucu koyar.
+  // ayar: { on: sınıf ön eki, kur: function (ctx, secim) {...}, secenekler: function () { return null | ["1. duvar", ...] } }
+  O.uc3 = function (kap, ayar) {
+    var on = ayar.on, V = { acik: false, secim: 0 };
+    kap.innerHTML = '<div class="' + on + '-btn"><button type="button" class="' + on + '-pdf" data-3d="ac">3D görünümü aç</button><button type="button" data-3d="sifirla" style="display:none">Görünümü sıfırla</button></div>' +
+      '<div data-3d="alan" style="display:none"><div class="' + on + '-3dsec" data-3d="sec"></div><div class="' + on + '-3dc" data-3d="tuval"></div><p class="' + on + '-n" data-3d="not"></p></div>';
+    var q = function (k) { return kap.querySelector('[data-3d="' + k + '"]'); };
+    function secimCiz() {
+      var l = ayar.secenekler ? ayar.secenekler() : null;
+      if (!l || l.length < 2) { q("sec").innerHTML = ""; V.secim = 0; return; }
+      if (V.secim >= l.length) V.secim = 0;
+      q("sec").innerHTML = l.map(function (ad, i) { return '<button type="button" data-3dsec="' + i + '"' + (i === V.secim ? ' class="on"' : "") + ">" + ad + "</button>"; }).join("");
+    }
+    function baslat() {
+      var T = window.THREE, el = q("tuval");
+      var rn = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      rn.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      el.appendChild(rn.domElement);
+      var sahne = new T.Scene(); sahne.background = new T.Color("#eef0f2");
+      var kamera = new T.PerspectiveCamera(45, 1, 5, 30000);
+      var kontrol = new T.OrbitControls(kamera, rn.domElement);
+      kontrol.enableDamping = true; kontrol.dampingFactor = 0.12; kontrol.maxPolarAngle = Math.PI * 0.49;
+      sahne.add(new T.HemisphereLight(0xffffff, 0xb5b0a8, 0.8));
+      var g1 = new T.DirectionalLight(0xffffff, 0.55); g1.position.set(400, 900, 700); sahne.add(g1);
+      var g2 = new T.DirectionalLight(0xffffff, 0.25); g2.position.set(-600, 500, -300); sahne.add(g2);
+      V.rn = rn; V.sahne = sahne; V.kamera = kamera; V.kontrol = kontrol; V.kutu = new T.BoxGeometry(1, 1, 1);
+      V.boyut = function () { var w = el.clientWidth || 600, h = Math.max(300, Math.min(560, Math.round(w * 0.62))); rn.setSize(w, h); kamera.aspect = w / h; kamera.updateProjectionMatrix(); };
+      V.boyut();
+      window.addEventListener("resize", function () { if (V.acik) V.boyut(); });
+      (function dongu() {
+        requestAnimationFrame(dongu);
+        if (!V.acik) return;
+        kontrol.update();
+        (V.duvarlar || []).forEach(function (dw) { var gor = kamera.position.clone().sub(dw.c).dot(dw.n) <= 0; dw.m.forEach(function (o) { o.visible = gor; }); });
+        rn.render(sahne, kamera);
+      })();
+    }
+    function kur() {
+      var T = window.THREE;
+      if (V.grup) {
+        V.sahne.remove(V.grup);
+        V.grup.traverse(function (o) { if (o.geometry && o.geometry !== V.kutu) o.geometry.dispose(); });
+        (V.mats || []).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
+      }
+      var g = new T.Group(), mats = {};
+      V.grup = g; V.mats = []; V.duvarlar = []; V.sahne.add(g);
+      var ctx = {
+        T: T, g: g,
+        mat: function (renk, metal, ek) {
+          var k = renk + "|" + (metal ? 1 : 0);
+          if (!ek && mats[k]) return mats[k];
+          var o = { color: renk, roughness: metal ? 0.45 : 0.85, metalness: metal ? 0.35 : 0.02 };
+          if (ek) Object.keys(ek).forEach(function (a) { o[a] = ek[a]; });
+          var m = new T.MeshStandardMaterial(o); V.mats.push(m); if (!ek) mats[k] = m; return m;
+        },
+        // A: duvarın başı [x, y], d: yön [dx, dy]; z ekseni duvardan odanın içine doğru
+        duvar: function (A, d) {
+          var nr = [-d[1], d[0]], aci = -Math.atan2(d[1], d[0]);
+          function nokta(t, z, h) { return new T.Vector3(A[0] + d[0] * t + nr[0] * z, h, A[1] + d[1] * t + nr[1] * z); }
+          return {
+            aci: aci, nokta: nokta,
+            kutu: function (t0, t1, z0, z1, h0, h1, m) {
+              if (t1 - t0 <= 0.01 || z1 - z0 <= 0.01 || h1 - h0 <= 0.01) return null;
+              var o = new T.Mesh(V.kutu, m);
+              o.scale.set(t1 - t0, h1 - h0, z1 - z0);
+              o.position.copy(nokta((t0 + t1) / 2, (z0 + z1) / 2, (h0 + h1) / 2));
+              o.rotation.y = aci; g.add(o); return o;
+            },
+            ekle: function (o, t, z, h) { o.position.copy(nokta(t, z, h)); o.rotation.y = aci; g.add(o); return o; }
+          };
+        },
+        // duvar gövdesi: kapı ve girintilerde kesilir; kolon ve engeller eklenir. Kameraya bakan duvar gizlenir.
+        duvarGovdesi: function (A, d, W, H, engeller, bilgi) {
+          var D3 = ctx.duvar(A, d), kal = 10, duvarM = ctx.mat("#f1efeb");
+          var dw = { m: [], c: D3.nokta(W / 2, 0, 0), n: new T.Vector3(d[1], 0, -d[0]) };
+          V.duvarlar.push(dw);
+          function k(t0, t1, z0, z1, h0, h1, m) { var o = D3.kutu(t0, t1, z0, z1, h0, h1, m); if (o) dw.m.push(o); return o; }
+          var el = O.kirp(engeller, W), kes = el.filter(function (e) { return e.tip === "kapi" || e.tip === "girinti"; }).sort(function (a, b) { return a.x - b.x; });
+          var bas = (bilgi && bilgi.uzat === false) ? 0 : -kal;
+          kes.forEach(function (c) {
+            var a = c.x, b = c.x + c.g;
+            k(bas, a, -kal, 0, 0, H, duvarM);
+            if (c.tip === "kapi") {
+              var kh = Math.min(H, 210);
+              k(a, b, -kal, 0, kh, H, duvarM);
+              k(a, b, -kal - 1, -kal + 2, 0, kh, ctx.mat("#b9cde3", false, { transparent: true, opacity: 0.45 }));
+            } else {
+              k(a - kal, b + kal, -c.d - kal, -c.d, 0, H, duvarM);
+              k(a - kal, a, -c.d, 0, 0, H, duvarM);
+              k(b, b + kal, -c.d, 0, 0, H, duvarM);
+            }
+            bas = Math.max(bas, b);
+          });
+          k(bas, (bilgi && bilgi.uzat === false) ? W : W + kal, -kal, 0, 0, H, duvarM);
+          el.forEach(function (e) {
+            if (e.tip === "kolon") k(e.x, e.x + e.g, 0, e.d, 0, H, ctx.mat("#d3d6d9"));
+            else if (e.tip === "engel") D3.kutu(e.x, e.x + e.g, 0, e.d, 0, Math.max(1, e.h), ctx.mat("#c9d5da"));
+          });
+          // bu duvara eklenen raflar da duvarla birlikte gizlenir (kamera duvarın arkasındayken görüşü kapatmasın)
+          var asil = D3.kutu, asilEkle = D3.ekle;
+          D3.kutu = function () { var o = asil.apply(null, arguments); if (o) dw.m.push(o); return o; };
+          D3.ekle = function (o, t2, z, h) { asilEkle(o, t2, z, h); dw.m.push(o); return o; };
+          return D3;
+        },
+        zemin: function (minX, maxX, minZ, maxZ) {
+          var z = new T.Mesh(V.kutu, ctx.mat("#d9d3c9"));
+          z.scale.set(maxX - minX + 60, 2, maxZ - minZ + 60); z.position.set((minX + maxX) / 2, -1, (minZ + maxZ) / 2); g.add(z);
+          V.kapsam = { minX: minX, maxX: maxX, minZ: minZ, maxZ: maxZ };
+        }
+      };
+      ayar.kur(ctx, V.secim);
+      if (!V.kameraTamam && V.kapsam) {
+        var b = V.kapsam, cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2, span = Math.max(b.maxX - b.minX, b.maxZ - b.minZ, 300);
+        V.kamera.position.set(cx + span * 0.15, 260 + span * 0.35, b.maxZ + span * 0.95);
+        V.kontrol.target.set(cx, 100, cz); V.kontrol.update();
+        V.kameraTamam = true;
+      }
+    }
+    var zaman;
+    V.guncelle = function () {
+      if (!V.acik || !V.rn) return;
+      clearTimeout(zaman);
+      zaman = setTimeout(function () { secimCiz(); kur(); }, 150);
+    };
+    kap.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      var dg = b.getAttribute("data-3d"), ds = b.getAttribute("data-3dsec");
+      if (dg === "ac") {
+        if (V.acik) { V.acik = false; q("alan").style.display = "none"; q("sifirla").style.display = "none"; b.textContent = "3D görünümü aç"; return; }
+        V.acik = true; q("alan").style.display = ""; q("sifirla").style.display = ""; b.textContent = "3D görünümü kapat";
+        secimCiz();
+        if (V.rn) { V.boyut(); kur(); return; }
+        q("not").textContent = "3D görünüm yükleniyor...";
+        kutuphane().then(function () { baslat(); kur(); q("not").textContent = IPUCU; })
+          .catch(function () { q("not").textContent = "3D görünüm yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."; V.acik = false; b.textContent = "3D görünümü aç"; });
+      }
+      if (dg === "sifirla") { V.kameraTamam = false; kur(); }
+      if (ds !== null) { V.secim = +ds; V.kameraTamam = false; secimCiz(); kur(); }
+    });
+    return V;
+  };
+
+  window.AcarRafOrtak = O;
+})();
+</script>

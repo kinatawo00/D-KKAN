@@ -86,3 +86,9 @@ Dekorlar (fiyatları henüz yok, `fiyat: null`: tabloda adet ve "Fiyat sorunuz" 
 Ekstralar (bütün ünitelere): AB1 borulu her üniteye ekstra baston ve/veya kanca (en üstteki AB1 borusundan başlayarak dağıtılır); istenirse her ünitenin en üstüne 1 raf + 2 raf kolu.
 Yeni model eklemek için `AYAR.modeller` içine parça adetleriyle bir satır eklemek yeterlidir.
 Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
+
+## Ortak: kapı / kolon / girinti / engeller ve 3D görünüm
+`ortak-engel-3d-kodu.html` (`window.AcarRafOrtak`): çelik raf, hafif rack ve market rafı hesaplayıcıları kullanır.
+- Çelik raf ve hafif rack: her duvarın kutusunda "Kapı, kolon, girinti veya engel ekle". Duvar bu noktalarda bölümlere ayrılır, her bölüm ayrı dizilir ve +/− ile ayrı ayarlanır; girintinin içine ayrı bölüm kurulur.
+- Market rafı: kapı eskisi gibi; ayrıca "Kolon, girinti ve engeller" kutusu (hangi duvarda seçilir).
+- 3D görünüm (three.js, düğmeye basınca yüklenir): market rafında oda olarak, çelik raf ve hafif rackte seçilen duvar olarak gösterilir.

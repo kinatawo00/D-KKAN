@@ -13,6 +13,7 @@ kod = kod.replace("<!--RACK-->", (d / "hafif-rack-kodu.html").read_text(encoding
 kod = kod.replace("<!--MARKET-->", (d / "market-rafi-kodu.html").read_text(encoding="utf-8").strip())
 kod = kod.replace("<!--MAGAZA-->", (d / "magaza-kodu.html").read_text(encoding="utf-8").strip())
 kod = kod.replace("<!--PDF-->", (d / "pdf-teklif-kodu.html").read_text(encoding="utf-8").strip())
+kod = kod.replace("<!--ORTAK-->", (d / "ortak-engel-3d-kodu.html").read_text(encoding="utf-8").strip())
 import re
 
 

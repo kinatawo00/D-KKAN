@@ -80,6 +80,8 @@
     "#raf-hesap .rh-kdv input{width:18px;height:18px;margin:0;accent-color:var(--a)}" +
     "#raf-hesap .rh-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}" +
     "#raf-hesap .rh-hd h3{margin:0}" +
+    (window.AcarRafOrtak ? window.AcarRafOrtak.css("#raf-hesap", "rh") : "") +
+    "#raf-hesap .rh-pb{font-size:13px;font-weight:700;margin:10px 0 0}" +
     "@media (max-width:640px){#raf-hesap .rh-st{grid-template-columns:repeat(2,1fr)}#raf-hesap .rh-u{grid-template-columns:1fr}#raf-hesap .hs{display:none}}";
 
   var st = document.createElement("style");
@@ -106,6 +108,7 @@
     "</div></div>" +
     '<div class="rh-k"><h3>3. Raf yerleşimi</h3>' +
     '<div class="rh-s" id="rh-m"></div>' +
+    '<div id="rh-3d" style="margin-top:12px"></div>' +
     '<div id="rh-ws"></div>' +
     '<p class="rh-n">Şematik görünüm · Ölçüler cm · Her duvarda ünite sayısını +/− ile değiştirebilirsiniz.</p></div>' +
     '<div class="rh-k"><div class="rh-hd"><h3>4. Fiyat</h3><span class="rh-n" style="margin:0">Fiyatlara %' + AYAR.kdv * 100 + " KDV dahildir</span></div>" +
@@ -120,7 +123,12 @@
   function kd(n) { return tl(Math.round(n * (1 + AYAR.kdv) * 100) / 100); }   // KDV dahil fiyat yazısı
   function cm(n) { return (Math.round(n * 10) / 10).toLocaleString("tr-TR"); }
 
-  var S = { t: "b", m: "eko", duvarlar: [{ w: 300, d: 31, p: 200, k: 5, adet: null }] };
+  // adet: duvarın her bölümü için ünite adetleri (kapı / kolon / engeller duvarı bölümlere ayırır)
+  var S = { t: "b", m: "eko", duvarlar: [{ w: 300, d: 31, p: 200, k: 5, adet: null, engeller: [] }] };
+  function bolumler(d) { return window.AcarRafOrtak ? window.AcarRafOrtak.bolumler(d.w, 0, d.w, d.engeller) : [{ bas: 0, son: d.w, zk: 0 }]; }
+  function bolumYerlestir(d, mod) { return bolumler(d).map(function (b) { return yerlestir({ w: b.son - b.bas, d: d.d, p: d.p, k: d.k }, mod); }); }
+  // toplam() için tüm duvarların tüm bölümleri: [{ a, dv }]
+  function liste(adetler) { var l = []; S.duvarlar.forEach(function (d, i) { (adetler ? adetler(d) : d.adet).forEach(function (a) { l.push({ a: a, dv: d }); }); }); return l; }
   var G = AYAR.genislikler;
 
   function pay() { return S.t === "b" ? AYAR.payBitisik : AYAR.payAyri; }
@@ -183,11 +191,11 @@
   }
 
   // Derinlikli (eğik perspektif) çelik raf çizimi
-  function ciz(svg, a, dv, id) {
-    var seq = []; G.forEach(function (w) { for (var i = 0; i < a[w]; i++) seq.push(w); });
-    var Wd = dv.w, p = pay(), H = dv.p, D = dv.d;
+  function ciz(svg, dv, id) {
+    var bl = bolumler(dv), Wd = dv.w, p = pay(), H = dv.p, D = dv.d;
     var ox = D * 0.62, oy = D * 0.42;
-    var used = kullanilan(a), W = Math.max(Wd, used, 60);
+    var used = 0; bl.forEach(function (b, bi) { used = Math.max(used, b.bas + kullanilan(dv.adet[bi])); });
+    var W = Math.max(Wd, used, 60);
     var fs = Math.max(10, Math.min(W, 700) / 28);
     var L = fs * 2.6, T = oy + fs * 1.2, pw = 3.6, lip = 3.2;
     var floor = T + H, s = "";
@@ -202,13 +210,20 @@
       "</defs>";
     s += rect(L + ox, T - oy, Wd, H + oy, "url(#rh-gw" + id + ")", ' stroke="#e2e2e2"');
     s += poly([[L, floor], [L + Wd, floor], [L + Wd + ox, floor - oy], [L + ox, floor - oy]], "#e9e5df");
+    // kapı, kolon, girinti ve engeller (z: duvardan uzaklık; raf derinliği kadar öne eğik çizim)
+    if (window.AcarRafOrtak) s += window.AcarRafOrtak.svgEngeller(dv.engeller, Wd, H, function (x2, h, z) { return [L + x2 + (D - z) * 0.62, floor - h - (D - z) * 0.42]; }, fs);
 
-    var units = [], x = L;
-    seq.forEach(function (w) { units.push({ x: x + (S.t === "a" ? p / 2 : 0), w: w }); x += w + p; });
-    var posts = [];
-    if (S.t === "b") { units.forEach(function (u, i) { if (i === 0) posts.push(u.x); posts.push(u.x + u.w); }); }
-    else units.forEach(function (u) { posts.push(u.x, u.x + u.w - pw); });
-    if (S.t === "b" && posts.length) posts[posts.length - 1] -= pw;
+    var units = [], posts = [], x = L, bosluklar = [];
+    bl.forEach(function (b, bi) {
+      var a = dv.adet[bi], seq = [], uu = [];
+      G.forEach(function (w) { for (var i = 0; i < a[w]; i++) seq.push(w); });
+      x = L + b.bas;
+      seq.forEach(function (w) { uu.push({ x: x + (S.t === "a" ? p / 2 : 0), w: w }); x += w + p; });
+      if (S.t === "b") { uu.forEach(function (u, i) { if (i === 0) posts.push(u.x); posts.push(u.x + u.w); }); if (uu.length) posts[posts.length - 1] -= pw; }
+      else uu.forEach(function (u) { posts.push(u.x, u.x + u.w - pw); });
+      units = units.concat(uu);
+      bosluklar.push({ x: x, kalan: b.son - b.bas - kullanilan(a), n: uu.length });
+    });
 
     if (units.length) s += '<ellipse cx="' + r((L + x + ox) / 2) + '" cy="' + r(floor - oy / 2) + '" rx="' + r((x - L) / 2 + ox / 2) + '" ry="' + r(oy / 2 + 2) + '" fill="#000" opacity=".07"/>';
     posts.forEach(function (px) { s += rect(px + ox, T - oy, pw, H, "#9aa5af"); });
@@ -235,8 +250,7 @@
     units.forEach(function (u) {
       s += '<text x="' + r(u.x + u.w / 2) + '" y="' + r(dimY) + '" text-anchor="middle" font-size="' + r(fs) + '" font-weight="700" fill="#1b1b1b">' + u.w + "</text>";
     });
-    var kalan = Wd - used;
-    if (units.length && kalan >= fs * 1.5) s += '<text x="' + r(x + kalan / 2) + '" y="' + r(dimY) + '" text-anchor="middle" font-size="' + r(fs * 0.75) + '" fill="#999">boş ' + cm(kalan) + "</text>";
+    bosluklar.forEach(function (b) { if (b.n && b.kalan >= fs * 1.5) s += '<text x="' + r(b.x + b.kalan / 2) + '" y="' + r(dimY) + '" text-anchor="middle" font-size="' + r(fs * 0.75) + '" fill="#999">boş ' + cm(b.kalan) + "</text>"; });
     var dy2 = dimY + fs * 0.9;
     s += '<line x1="' + r(L) + '" x2="' + r(L + Wd) + '" y1="' + r(dy2) + '" y2="' + r(dy2) + '" stroke="#999" stroke-width="' + r(fs / 14) + '"/>';
     s += '<text x="' + r(L + Wd / 2) + '" y="' + r(dy2 + fs * 1.05) + '" text-anchor="middle" font-size="' + r(fs * 0.8) + '" fill="#666">Duvar ' + cm(Wd) + " cm</text>";
@@ -262,37 +276,44 @@
         '<label class="rh-f">Raf derinliği' + sec(i, "d", AYAR.derinlikler, " cm", d.d) + "</label>" +
         '<label class="rh-f">Raf yüksekliği' + sec(i, "p", profiller, " cm", d.p) + "</label>" +
         '<label class="rh-f">Kat sayısı' + sec(i, "k", katlar, " kat", d.k) + "</label>" +
-        "</div></div>";
+        "</div>" + (window.AcarRafOrtak ? window.AcarRafOrtak.form("rh", i, d.engeller) : "") + "</div>";
     }).join("");
   }
 
   function sifirla() { S.duvarlar.forEach(function (d) { d.adet = null; }); }
 
   function guncelle() {
-    S.duvarlar.forEach(function (d) { if (!d.adet) d.adet = yerlestir(d, S.m); });
+    S.duvarlar.forEach(function (d) { if (!d.adet || d.adet.length !== bolumler(d).length) d.adet = bolumYerlestir(d, S.m); });
 
     // yerleşim seçenekleri, her birinin toplam fiyatıyla
     $("rh-m").innerHTML = MODLAR.map(function (m) {
-      var t = toplam(S.duvarlar.map(function (d) { return { a: yerlestir(d, m.id), dv: d }; }));
+      var t = toplam(liste(function (d) { return bolumYerlestir(d, m.id); }));
       return '<label class="rh-o' + (S.m === m.id ? " on" : "") + '"><input type="radio" name="rh-m" value="' + m.id + '"' + (S.m === m.id ? " checked" : "") + "><span class=\"ic\"><b>" + m.ad + "</b><span>" + m.ac + "</span><em>" + kd(t.ara) + "</em></span></label>";
     }).join("");
 
     // duvar çizimleri
     var ws = $("rh-ws");
     ws.innerHTML = S.duvarlar.map(function (d, i) {
-      var a = d.adet, m = duvarMalzeme(a, d), kul = kullanilan(a), kalan = d.w - kul;
-      return '<div class="rh-dv"><div class="rh-dh"><h4>' + (i + 1) + ". Duvar · " + cm(d.w) + " cm · " + d.d + " cm derinlik · " + d.p + " cm · " + d.k + " kat</h4><span>" + m.n + " ünite · <strong>" + kd(m.tutar) + "</strong></span></div>" +
-        '<div class="rh-cz"><svg data-svg="' + i + '" role="img" aria-label="' + (i + 1) + '. duvar raf yerleşimi"></svg></div>' +
-        '<div class="rh-u">' + G.map(function (w) {
-          return '<div><div><div class="w">' + d.d + "×" + w + ' cm</div><div class="c">' + a[w] + ' adet</div></div><div class="b"><button type="button" data-i="' + i + '" data-w="' + w + '" data-d="-1">−</button><button type="button" data-i="' + i + '" data-w="' + w + '" data-d="1">+</button></div></div>';
+      var bl = bolumler(d), mn = 0, mt = 0;
+      d.adet.forEach(function (a) { var m = duvarMalzeme(a, d); mn += m.n; mt += m.tutar; });
+      var html = '<div class="rh-dv"><div class="rh-dh"><h4>' + (i + 1) + ". Duvar · " + cm(d.w) + " cm · " + d.d + " cm derinlik · " + d.p + " cm · " + d.k + " kat</h4><span>" + mn + " ünite · <strong>" + kd(mt) + "</strong></span></div>" +
+        '<div class="rh-cz"><svg data-svg="' + i + '" role="img" aria-label="' + (i + 1) + '. duvar raf yerleşimi"></svg></div>';
+      if (!bl.length) html += '<p class="rh-n rh-w">Bu duvarda raf kurulacak alan kalmadı.</p>';
+      bl.forEach(function (b, bi) {
+        var a = d.adet[bi], uz = b.son - b.bas, kul = kullanilan(a), kalan = uz - kul;
+        if (bl.length > 1 || b.ad) html += '<div class="rh-pb">' + (b.ad || "Bölüm " + (bi + 1)) + " · " + cm(uz) + " cm</div>";
+        html += '<div class="rh-u">' + G.map(function (w) {
+          return '<div><div><div class="w">' + d.d + "×" + w + ' cm</div><div class="c">' + a[w] + ' adet</div></div><div class="b"><button type="button" data-i="' + i + '" data-p="' + bi + '" data-w="' + w + '" data-d="-1">−</button><button type="button" data-i="' + i + '" data-p="' + bi + '" data-w="' + w + '" data-d="1">+</button></div></div>';
         }).join("") + "</div>" +
-        '<p class="rh-n">Kurulum genişliği: <b>' + cm(kul) + " cm</b> (ünite başı " + cm(pay()) + " cm pay dahil) · " +
-        (kalan >= 0 ? "Boşluk: <b>" + cm(kalan) + " cm</b>" : '<span class="rh-w">Duvarı ' + cm(-kalan) + " cm aşıyor!</span>") + "</p></div>";
+          '<p class="rh-n">' + (bl.length > 1 ? "Bölüm: <b>" + cm(uz) + " cm</b> · " : "") + "Kurulum genişliği: <b>" + cm(kul) + " cm</b> (ünite başı " + cm(pay()) + " cm pay dahil) · " +
+          (kalan >= 0 ? "Boşluk: <b>" + cm(kalan) + " cm</b>" : '<span class="rh-w">' + (bl.length > 1 ? "Bölümü " : "Duvarı ") + cm(-kalan) + " cm aşıyor!</span>") + "</p>";
+      });
+      return html + "</div>";
     }).join("");
-    S.duvarlar.forEach(function (d, i) { ciz(ws.querySelector('[data-svg="' + i + '"]'), d.adet, d, i); });
+    S.duvarlar.forEach(function (d, i) { ciz(ws.querySelector('[data-svg="' + i + '"]'), d, i); });
 
     // fiyat
-    var b = toplam(S.duvarlar.map(function (d) { return { a: d.adet, dv: d }; }));
+    var b = toplam(liste());
     $("rh-s1").textContent = b.n; $("rh-s2").textContent = b.raf; $("rh-s3").textContent = b.prof; $("rh-s4").textContent = b.civ;
     var rows = b.satir.map(function (x) {
       return "<tr><td>" + x.ad + (x.not ? "<br><small>" + x.not + "</small>" : "") + '</td><td class="r hs">' + x.adet + " × " + (x.fiyat ? kd(x.fiyat) : "dahil") + '</td><td class="r">' + (x.fiyat ? kd(x.adet * x.fiyat) : "Dahil") + "<br><small>" + x.adet + " adet</small></td></tr>";
@@ -303,15 +324,18 @@
     $("rh-tl").textContent = "Toplam (KDV dahil)";
     $("rh-tt").textContent = kd(b.ara);
     R.querySelectorAll('input[name="rh-t"]').forEach(function (o) { o.closest(".rh-o").classList.toggle("on", o.checked); });
+    if (U3) U3.guncelle();
   }
 
   function mesaj() {
-    var b = toplam(S.duvarlar.map(function (d) { return { a: d.adet, dv: d }; }));
+    var b = toplam(liste());
     var satirlar = ["Merhaba, raf hesaplama sayfasından yazıyorum.",
       "Kurulum: " + (S.t === "b" ? "Bitişik" : "Ayrı ayrı")];
     S.duvarlar.forEach(function (d, i) {
-      var u = G.filter(function (w) { return d.adet[w]; }).map(function (w) { return d.adet[w] + " adet " + d.d + "×" + w; }).join(", ");
+      var say = {}; d.adet.forEach(function (a) { G.forEach(function (w) { say[w] = (say[w] || 0) + a[w]; }); });
+      var u = G.filter(function (w) { return say[w]; }).map(function (w) { return say[w] + " adet " + d.d + "×" + w; }).join(", ");
       satirlar.push((i + 1) + ". duvar (" + cm(d.w) + " cm, " + d.p + " cm yükseklik, " + d.k + " kat): " + (u || "-"));
+      (d.engeller || []).forEach(function (e) { if (window.AcarRafOrtak) satirlar.push("   " + window.AcarRafOrtak.yazi(e)); });
     });
     satirlar.push("Toplam: " + kd(b.ara) + " (KDV dahil)");
     return satirlar.join("\n");
@@ -320,7 +344,7 @@
   // olaylar
   $("rh-dn").addEventListener("change", function (e) {
     var n = +e.target.value;
-    while (S.duvarlar.length < n) { var son = S.duvarlar[S.duvarlar.length - 1]; S.duvarlar.push({ w: 300, d: son.d, p: son.p, k: son.k, adet: null }); }
+    while (S.duvarlar.length < n) { var son = S.duvarlar[S.duvarlar.length - 1]; S.duvarlar.push({ w: 300, d: son.d, p: son.p, k: son.k, adet: null, engeller: [] }); }
     S.duvarlar.length = n;
     duvarKutulari(); guncelle();
   });
@@ -336,8 +360,16 @@
     }
     d.adet = null; guncelle();
   }
-  $("rh-dw").addEventListener("input", function (e) { if (e.target.dataset.f === "w") duvarDegisti(e); });
-  $("rh-dw").addEventListener("change", function (e) { if (e.target.dataset.f !== "w") duvarDegisti(e); });
+  function engelOlay(e) {
+    if (!window.AcarRafOrtak) return false;
+    var s = window.AcarRafOrtak.olay(e, function (k) { return S.duvarlar[+k].engeller; }, function (k) { return S.duvarlar[+k].w; }, "kapi");
+    if (!s) return false;
+    sifirla(); if (s.yenidenCiz) duvarKutulari(); guncelle();
+    return true;
+  }
+  $("rh-dw").addEventListener("click", engelOlay);
+  $("rh-dw").addEventListener("input", function (e) { if (engelOlay(e)) return; if (e.target.dataset.f === "w") duvarDegisti(e); });
+  $("rh-dw").addEventListener("change", function (e) { if (engelOlay(e)) return; if (e.target.dataset.f !== "w") duvarDegisti(e); });
   R.addEventListener("change", function (e) {
     if (e.target.name === "rh-t") { S.t = e.target.value; sifirla(); guncelle(); }
     if (e.target.name === "rh-m") { S.m = e.target.value; sifirla(); guncelle(); }
@@ -345,14 +377,46 @@
   R.addEventListener("click", function (e) {
     var bt = e.target.closest("button[data-w]");
     if (!bt) return;
-    var d = S.duvarlar[+bt.dataset.i], w = +bt.dataset.w;
-    d.adet[w] = Math.max(0, d.adet[w] + (+bt.dataset.d)); guncelle();
+    var a = S.duvarlar[+bt.dataset.i].adet[+bt.dataset.p || 0], w = +bt.dataset.w;
+    a[w] = Math.max(0, a[w] + (+bt.dataset.d)); guncelle();
   });
   $("rh-pdf").addEventListener("click", function () {
     if (!window.AcarRafTeklifTopla) { alert("PDF özelliği bu sayfada yüklenemedi."); return; }
     window.AcarRafTeklifTopla(R, "Çelik Raf", mesaj(), { duvar: ".rh-dv", toplam: "#rh-tt" });
   });
   $("rh-wa").addEventListener("click", function () { window.open("https://wa.me/" + AYAR.whatsapp + "?text=" + encodeURIComponent(mesaj()), "_blank"); });
+
+  // ---- 3D görünüm: seçilen duvar; köşebent profiller, raf tablaları, duvardaki kapı ve engeller
+  var U3 = window.AcarRafOrtak ? window.AcarRafOrtak.uc3($("rh-3d"), {
+    on: "rh",
+    secenekler: function () { return S.duvarlar.length > 1 ? S.duvarlar.map(function (d, i) { return (i + 1) + ". duvar"; }) : null; },
+    kur: function (ctx, secim) {
+      var d = S.duvarlar[secim] || S.duvarlar[0], W = d.w, H = d.p, D = d.d, p = pay(), pw = 3.5, z0 = 3;
+      var dikM = ctx.mat("#9aa5af", true), rafM = ctx.mat("#d3dae0", true), kenM = ctx.mat("#a7b1bb", true);
+      var derin = (d.engeller || []).reduce(function (m, e) { return e.tip === "girinti" ? m : Math.max(m, +e.d || 0); }, 0);
+      ctx.zemin(-20, W + 20, -10, Math.max(D, derin) + 120);
+      var D3 = ctx.duvarGovdesi([0, 0], [1, 0], W, Math.max(260, H + 40), d.engeller, { uzat: false });
+      bolumler(d).forEach(function (b, bi) {
+        var a = d.adet[bi], zk = b.zk || 0, x = b.bas, seq = [];
+        G.forEach(function (w) { for (var i = 0; i < a[w]; i++) seq.push(w); });
+        var uu = [];
+        seq.forEach(function (w) { uu.push({ x: x + (S.t === "a" ? p / 2 : 0), w: w }); x += w + p; });
+        var posts = [];
+        if (S.t === "b") { uu.forEach(function (u, i) { if (i === 0) posts.push(u.x); posts.push(u.x + u.w - (i === uu.length - 1 ? pw : 0)); }); }
+        else uu.forEach(function (u) { posts.push(u.x, u.x + u.w - pw); });
+        var za = z0 + zk, zb = z0 + zk + D;
+        posts.forEach(function (px) { D3.kutu(px, px + pw, za, za + pw, 0, H, dikM); D3.kutu(px, px + pw, zb - pw, zb, 0, H, dikM); });
+        for (var q = 0; q < d.k; q++) {
+          var h = 6 + (H - 9) * (d.k === 1 ? 0 : q / (d.k - 1));
+          uu.forEach(function (u) {
+            D3.kutu(u.x, u.x + u.w, za, zb, h, h + 1, rafM);
+            D3.kutu(u.x, u.x + u.w, zb - 0.6, zb, h - 2.5, h + 1, kenM);
+            D3.kutu(u.x, u.x + u.w, za, za + 0.6, h - 2.5, h + 1, kenM);
+          });
+        }
+      });
+    }
+  }) : null;
 
   duvarKutulari();
   guncelle();
