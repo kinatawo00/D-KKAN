@@ -1,32 +1,46 @@
 <script>
-/* Kendi Rafını Kendin Hesapla: hesaplayıcıyı sadece /raf-hesaplama sayfasında yükler */
+/* Acar Raf site eklentileri: tüm sayfalarda site-geneli.js, /raf-hesaplama sayfasında hesaplayıcı.
+   Dosyalar GitHub'daki son kayda sabitlenmiş jsDelivr adresinden yüklenir (eski önbellek sorunu olmaz). */
 (function () {
-  var ADRES = "/raf-hesaplama";
-  var DOSYA = "https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/raf-yukle.js?v=" + Math.floor(Date.now() / 600000);
-  function calistir() {
-    if (location.pathname.replace(/\/+$/, "").toLowerCase() !== ADRES) return;
-    if (document.getElementById("raf-hesapla-uygulama")) return yukle();
+  var DEPO = "kinatawo00/D-KKAN", DAL = "ccr-0392e0ab-f5pjug", ANAHTAR = "acarRafSurum";
+  var hesapSayfasi = location.pathname.replace(/\/+$/, "").toLowerCase() === "/raf-hesaplama";
+  function adres(surum, dosya) { return "https://cdn.jsdelivr.net/gh/" + DEPO + "@" + surum + "/" + dosya + (surum === DAL ? "?v=" + Math.floor(Date.now() / 600000) : ""); }
+  function betik(src) { var s = document.createElement("script"); s.src = src; document.head.appendChild(s); }
+  function kokHazirla() {
+    if (document.getElementById("raf-hesapla-uygulama")) return;
     var alan = document.getElementById("divCenterBlock") || document.body;
     var kok = document.createElement("div");
     kok.id = "raf-hesapla-uygulama";
-    // sayfada eski sürüm hesaplayıcı varsa onun yerine koy
     var eski = document.getElementById("raf-secim");
-    if (eski) { eski.parentNode.replaceChild(kok, eski); return yukle(); }
-    // sayfa içeriğindeki "Raf hesaplayıcı yükleniyor" yazısının yerine koy, yoksa sona ekle
+    if (eski) { eski.parentNode.replaceChild(kok, eski); return; }
     var yer = null;
-    alan.querySelectorAll("p, div, span").forEach(function (e) {
-      if (!yer && e.children.length === 0 && /Raf hesaplay/i.test(e.textContent)) yer = e;
-    });
+    alan.querySelectorAll("p, div, span").forEach(function (e) { if (!yer && e.children.length === 0 && /Raf hesaplay/i.test(e.textContent)) yer = e; });
     if (yer) yer.parentNode.replaceChild(kok, yer); else alan.appendChild(kok);
-    yukle();
   }
-  function yukle() {
-    if (document.getElementById("raf-hesapla-dosya")) return;
-    var s = document.createElement("script");
-    s.id = "raf-hesapla-dosya";
-    s.src = DOSYA;
-    document.head.appendChild(s);
+  var yuklendi = false, zaman;
+  function yukle(surum) {
+    if (yuklendi) return;
+    yuklendi = true; clearTimeout(zaman);
+    betik(adres(surum, "site-geneli.js"));
+    if (hesapSayfasi) { kokHazirla(); betik(adres(surum, "raf-hesapla-uygulama.js")); }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", calistir); else calistir();
+  function basla() {
+    try {
+      var k = JSON.parse(localStorage.getItem(ANAHTAR) || "null");
+      if (k && /^[0-9a-f]{40}$/.test(k.s) && Date.now() - k.t < 300000) return yukle(k.s);
+    } catch (e) {}
+    zaman = setTimeout(function () { yukle(DAL); }, 4000);
+    if (!window.fetch) return yukle(DAL);
+    fetch("https://api.github.com/repos/" + DEPO + "/commits/" + DAL, { headers: { Accept: "application/vnd.github.sha" } })
+      .then(function (r) { if (!r.ok) throw new Error("durum " + r.status); return r.text(); })
+      .then(function (sha) {
+        sha = sha.trim();
+        if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("gecersiz");
+        try { localStorage.setItem(ANAHTAR, JSON.stringify({ s: sha, t: Date.now() })); } catch (e) {}
+        yukle(sha);
+      })
+      .catch(function () { yukle(DAL); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
 </script>

@@ -122,5 +122,13 @@ if shutil.which("node"):
         sonuc = subprocess.run(["node", "--check", str(d / ad)], capture_output=True, text=True)
         if sonuc.returncode != 0:
             raise SystemExit(ad + " sözdizimi hatası:\n" + sonuc.stderr)
+# ---- site-geneli.js: tüm sayfalarda çalışan eklentiler (vitrin ürünlerinde fiyat yerine teklif kutusu)
+sg = (d / "site-geneli-kodu.js").read_text(encoding="utf-8")
+assert not re.findall(r"[0-9]'", sg), "site-geneli-kodu.js içinde rakam + kesme işareti var"
+(d / "site-geneli.js").write_text(sg, encoding="utf-8")
+if shutil.which("node"):
+    sonuc = subprocess.run(["node", "--check", str(d / "site-geneli.js")], capture_output=True, text=True)
+    if sonuc.returncode != 0:
+        raise SystemExit("site-geneli.js sözdizimi hatası:\n" + sonuc.stderr)
 print("raf-hesapla-uygulama.js oluşturuldu (" + str(len(paket.encode("utf-8"))) + " bayt) ve raf-hesapla.js yükleyicisi yazıldı")
 

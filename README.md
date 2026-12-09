@@ -92,3 +92,7 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 - Çelik raf ve hafif rack: her duvarın kutusunda "Kapı, kolon, girinti veya engel ekle". Duvar bu noktalarda bölümlere ayrılır, her bölüm ayrı dizilir ve +/− ile ayrı ayarlanır; girintinin içine ayrı bölüm kurulur.
 - Market rafı: kapı eskisi gibi; ayrıca "Kolon, girinti ve engeller" kutusu (hangi duvarda seçilir).
 - 3D görünüm (three.js, düğmeye basınca yüklenir): market rafında oda olarak, çelik raf ve hafif rackte seçilen duvar olarak gösterilir.
+
+## Site geneli eklentiler ve vitrin ürünleri
+`site-geneli-kodu.js` -> `site-geneli.js` (birlestir.py): sitenin tüm sayfalarında çalışır. Vitrin (referans) ürünlerinde (stok kodu `VTR-` ile başlayan ya da fiyatı 0 olan ürünler) fiyat, adet ve sepete ekle gizlenir; ürün sayfasında "Projenize özel üretim" kutusu (WhatsApp + telefon), listelerde "Özel üretim · Teklif alın" etiketi gösterilir.
+`script-yonetimi-yukleyici.txt` (Ticimax Script Yönetimi > Tüm Sayfalar): her sayfada site-geneli.js'i, /raf-hesaplama sayfasında ayrıca hesaplayıcıyı GitHub'daki son kayda sabitlenmiş jsDelivr adresinden yükler.
