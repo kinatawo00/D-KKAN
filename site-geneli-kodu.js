@@ -65,13 +65,15 @@
   }
 
   // ürün kartları: fiyatı 0 olan (vitrin) kartlarda fiyat ve sepet yerine "Teklif alın"
+  // fiyat yazısındaki sayı 0 mı? ("₺0,00 KDV Dahil", "0,00 TL", "₺0,00 (KDV Dahil)" ...)
   function sifirFiyat(t) {
-    t = (t || "").replace(/\s+/g, "");
-    return t !== "" && /^(₺|TL)?0([.,]0+)?(₺|TL)?(\(KDVDahil\))?$/i.test(t);
+    var s = (t || "").replace(/[^0-9.,]/g, "");
+    if (!s) return false;
+    return parseFloat(s.replace(/\./g, "").replace(",", ".")) === 0;
   }
   function kartlar() {
     document.querySelectorAll(".productItem:not(.ar-bakildi)").forEach(function (k) {
-      var f = k.querySelector(".discountPrice, .productPrice, .regularPrice");
+      var f = k.querySelector(".discountPriceSpan") || k.querySelector(".discountPrice") || k.querySelector(".productPrice");
       if (!f || !f.textContent.trim()) return;           // fiyat henüz yüklenmedi; sonra tekrar bakılır
       k.classList.add("ar-bakildi");
       if (!sifirFiyat(f.textContent)) return;
