@@ -1,5 +1,5 @@
 /* Acar Raf site geneli eklentiler (tüm sayfalarda çalışır; birlestir.py ile site-geneli.js olarak yayınlanır).
-   Vitrin ürünleri (stok kodu VTR- ile başlayan ya da fiyatı 0 olan ürünler) satışa kapalıdır:
+   Vitrin ürünleri (stok kodu VTR ile başlayan ya da fiyatı 0 olan ürünler) satışa kapalıdır:
    fiyat, adet ve sepete ekle düğmeleri gizlenir; yerine "Teklif alın" kutusu (WhatsApp + telefon) gösterilir. */
 (function () {
   if (window.AcarRafSiteGeneli) return;
@@ -8,7 +8,7 @@
     whatsapp: "905376605348",
     telefon: "0537 660 53 48",
     telefonLink: "+905376605348",
-    stokOnEki: "VTR-"
+    stokOnEki: "VTR"
   };
 
   var css = [

@@ -94,5 +94,5 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 - 3D görünüm (three.js, düğmeye basınca yüklenir): market rafında oda olarak, çelik raf ve hafif rackte seçilen duvar olarak gösterilir.
 
 ## Site geneli eklentiler ve vitrin ürünleri
-`site-geneli-kodu.js` -> `site-geneli.js` (birlestir.py): sitenin tüm sayfalarında çalışır. Vitrin (referans) ürünlerinde (stok kodu `VTR-` ile başlayan ya da fiyatı 0 olan ürünler) fiyat, adet ve sepete ekle gizlenir; ürün sayfasında "Projenize özel üretim" kutusu (WhatsApp + telefon), listelerde "Özel üretim · Teklif alın" etiketi gösterilir.
+`site-geneli-kodu.js` -> `site-geneli.js` (birlestir.py): sitenin tüm sayfalarında çalışır. Vitrin (referans) ürünlerinde (stok kodu `VTR` ile başlayan ya da fiyatı 0 olan ürünler) fiyat, adet ve sepete ekle gizlenir; ürün sayfasında "Projenize özel üretim" kutusu (WhatsApp + telefon), listelerde "Özel üretim · Teklif alın" etiketi gösterilir.
 `script-yonetimi-yukleyici.txt` (Ticimax Script Yönetimi > Tüm Sayfalar): her sayfada site-geneli.js'i, /raf-hesaplama sayfasında ayrıca hesaplayıcıyı GitHub'daki son kayda sabitlenmiş jsDelivr adresinden yükler.
