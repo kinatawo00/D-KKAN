@@ -155,6 +155,70 @@
   var IG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>';
   var TEL_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>';
   var OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  // ---------- Ticimax panelinden görsel ----------
+  // Sayfa Tasarım'daki Slider / Resim / Çoklu banner bloklarında resmin "Başlık" alanı
+  // "ANAHTAR: Başlık | Açıklama" biçimindeyse o resim yeni ana sayfanın ilgili bölümünde kullanılır.
+  // Anahtarlar: BANNER, 3D, MAĞAZA, SEKTÖR, PROJE, KATEGORİ
+  function sade(t) {
+    return (t || "").replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase().replace(/ğ/g, "g").replace(/ü/g, "u")
+      .replace(/ş/g, "s").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c").replace(/\s+/g, " ").trim();
+  }
+  function kac(t) { return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var PANEL_ANAHTAR = { "banner": "banner", "ana banner": "banner", "3d": "d3", "3d tasarim": "d3", "magaza": "magaza", "sektor": "sektor", "proje": "proje", "projeler": "proje", "kategori": "kategori" };
+  function panelMetni(im) {
+    var a = im.closest("a"), sar = im.closest(".bannerWrapper"), bt = sar && sar.querySelector(".bannerTitle");
+    return [im.getAttribute("alt"), a && a.getAttribute("title"), bt && bt.getAttribute("data-content")];
+  }
+  function panelAnahtar(t) {
+    var m = /^\s*([^:|]{1,20}?)\s*(?::\s*([\s\S]*))?$/.exec(t || "");
+    var k = m && PANEL_ANAHTAR[sade(m[1])];
+    return k ? { k: k, geri: m[2] || "" } : null;
+  }
+  function panelBloklari(kap) {
+    var sonuc = { P: {}, bloklar: [] }, gorulen = {};
+    if (!kap) return sonuc;
+    [].forEach.call(kap.querySelectorAll("[id^=sliderblok_] img,[id^=resimblok_] img,[id^=multiblok_] img"), function (im) {
+      var metinler = panelMetni(im), bulunan = null;
+      for (var i = 0; i < metinler.length && !bulunan; i++) bulunan = panelAnahtar(metinler[i]);
+      if (!bulunan) return;
+      var blok = im.closest("[id^=sliderblok_],[id^=resimblok_],[id^=multiblok_]");
+      if (sonuc.bloklar.indexOf(blok) < 0) sonuc.bloklar.push(blok);
+      if (im.closest(".cloned")) return;
+      var src = "";
+      ["data-src", "data-original", "src"].forEach(function (n) {
+        var v = im.getAttribute(n);
+        if (!src && v && v.indexOf("data:") !== 0 && !/blank\.(png|gif)/i.test(v)) src = v;
+      });
+      if (!src || gorulen[bulunan.k + src]) return; gorulen[bulunan.k + src] = 1;
+      var a = im.closest("a"), sar = im.closest(".bannerWrapper"), bd = sar && sar.querySelector(".bannerDesc");
+      var bb = sar && sar.querySelector(".bannerButtonWrapper a[href]");
+      var par = bulunan.geri.split("|");
+      var link = (a && a.getAttribute("href")) || (bb && bb.getAttribute("href")) || "";
+      if (link === "#" || /^javascript:/i.test(link)) link = "";
+      (sonuc.P[bulunan.k] = sonuc.P[bulunan.k] || []).push({
+        src: src, baslik: (par[0] || "").trim(), link: link,
+        aciklama: (par.slice(1).join("|") || "").trim() || (bd && bd.getAttribute("data-content") || "").trim()
+      });
+    });
+    return sonuc;
+  }
+  // panel bloklarını ana sayfada (eski ve yeni tasarımda) gizle; resimler yalnızca yeni tasarımda kullanılır
+  function panelBloklariniGizle() {
+    var yol = location.pathname.replace(/\/+$/, "").toLowerCase();
+    if (yol !== "" && yol !== "/default.aspx" && yol !== "/index.aspx") return;
+    panelBloklari(document.getElementById("mainHolder_divDesign")).bloklar.forEach(function (b) {
+      if (b.style.display !== "none") b.style.display = "none";
+    });
+  }
+  // Ticimax'a yüklenen resmi küçültülmüş (webp) adresle iste; olmazsa orijinali göster
+  function panelResim(p, gen, alt, ek) {
+    var u = p.src, k = u;
+    if (/^https:\/\/static\.ticimax\.cloud\/\d+\//.test(u) && u.indexOf("/cdn-cgi/") < 0)
+      k = u.replace("https://static.ticimax.cloud/", "https://static.ticimax.cloud/cdn-cgi/image/width=" + gen + ",quality=85,format=webp/");
+    return "<img " + (ek || "") + 'decoding="async" alt="' + kac(alt) + '" src="' + kac(k) + '"' +
+      (k !== u ? " onerror=\"this.onerror=null;this.src='" + kac(u).replace(/'/g, "%27") + "'\"" : "") + ">";
+  }
+
   var ANA_CSS = [
     "body.ar-ana [id^=sliderblok_],body.ar-ana [id^=resimblok_],body.ar-ana [id^=multiblok_],body.ar-ana [id^=boshtml_],body.ar-ana #urunblok_3,body.ar-ana #urunblok_4,body.ar-ana #urunblok_10,body.ar-ana #urunblok_11,body.ar-ana [id^=urunblok_] .JKatAdi,body.ar-ana .ar-gizli{display:none!important}",
     "body.ar-ana,body.ar-ana #mainHolder_divDesign{background:#F7F5EF}",
@@ -221,7 +285,7 @@
     ".ar-mg-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px);row-gap:clamp(28px,4vw,56px)}",
     ".ar-mg-k{display:block}.ar-mg-k.ar-b{grid-column:span 7}.ar-mg-k.ar-k{grid-column:span 5}",
     ".ar-mg-k .ar-kr{display:block;overflow:hidden;background:var(--kr)}",
-    ".ar-mg-k.ar-b .ar-kr{aspect-ratio:28/25}.ar-mg-k.ar-k .ar-kr{aspect-ratio:4/5}",
+    ".ar-mg-k.ar-b .ar-kr{aspect-ratio:28/25}.ar-mg-k.ar-k .ar-kr{aspect-ratio:4/5}.ar-mg-k.ar-tam{grid-column:span 12}.ar-mg-k.ar-tam .ar-kr{aspect-ratio:21/9}",
     ".ar-mg-k img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.ar-mg-k:hover img{transform:scale(1.025)}",
     ".ar-mg-k b{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:clamp(17px,1.6vw,21px);font-weight:900}",
     ".ar-mg-k b svg{width:18px;height:18px;flex:none}",
@@ -233,6 +297,11 @@
     ".ar-sc b{display:block;margin-top:14px;font-size:19px;font-weight:900;line-height:1.2}",
     ".ar-sc span.ar-y{display:block;margin-top:6px;color:var(--gr);font-size:15px;line-height:1.45}",
     ".ar-sc em{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-style:normal;font-weight:700;font-size:15px;border-bottom:1px solid var(--an);min-height:28px}.ar-sc em svg{width:15px;height:15px}",
+    /* tamamlanan projeler: panelden gelen gerçek proje fotoğrafları */
+    ".ar-pj-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-bottom:clamp(28px,3vw,40px)}",
+    ".ar-pj{display:block}.ar-pj .ar-kr{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--kr)}",
+    ".ar-pj img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.ar-pj:hover img{transform:scale(1.025)}",
+    ".ar-pj b{display:block;margin-top:12px;font-size:17px;font-weight:900}.ar-pj em{display:block;margin-top:3px;font-style:normal;font-size:14px;color:var(--gr)}",
     /* süreç: ince yatay çizgi, numara, ikon */
     ".ar-sur{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin:0;padding:0;list-style:none}",
     ".ar-sur li{position:relative;border-top:1px solid var(--an);padding-top:22px}",
@@ -264,12 +333,13 @@
     ".ar-kat-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.ar-kat-g .ar-kt:nth-child(n+9){display:none}.ar-kat-g.ar-hepsi .ar-kt:nth-child(n+9){display:block}.ar-kat-d{display:flex}",
     ".ar-ur-yol{grid-auto-columns:calc((100% - 12px)/2);gap:12px}.ar-uk-ad{font-size:14px}.ar-uk-fy{font-size:17px}",
     ".ar-mg-k.ar-b,.ar-mg-k.ar-k{grid-column:span 12}.ar-mg-k.ar-b .ar-kr,.ar-mg-k.ar-k .ar-kr{aspect-ratio:4/3}",
-    ".ar-sc-g{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ar-sc{scroll-snap-align:start}",
+    ".ar-sc-g,.ar-pj-g{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ar-sc,.ar-pj{scroll-snap-align:start}.ar-mg-k.ar-tam .ar-kr{aspect-ratio:4/3}",
     ".ar-ig-k{height:640px}.ar-bas{align-items:flex-start;flex-direction:column;gap:2px}",
     "}"
   ].join("");
 
-  function anaBolumler() {
+  function anaBolumler(P) {
+    P = P || {};
     function wa(m) { return "https://wa.me/" + AYAR.whatsapp + "?text=" + encodeURIComponent(m); }
     function bolum(sinif, ic, etiket) {
       var s = document.createElement("section"); s.className = "ar-ana-b " + sinif;
@@ -288,12 +358,16 @@
       ["Panolar", "/tel-sepetler-ve-panolar"], ["Aksesuarlar", "/metal-raf-aksesuarlari"], ["Mağaza sistemleri", "#magaza-sistemleri"], ["3D tasarım", "#3d-tasarim"]
     ].map(function (x) { return '<a href="' + x[1] + '">' + x[0] + "</a>"; }).join("") + "</nav>");
 
+    var hb = (P.banner || [])[0];
+    var heroAlt = (hb && hb.baslik) || "Raf ve askı sistemleriyle donatılmış mağaza";
+    var heroImg = hb ? panelResim(hb, 1800, heroAlt, 'fetchpriority="high" width="1800" height="1200" ') :
+      '<img fetchpriority="high" decoding="async" width="1800" height="1200" alt="' + heroAlt + '" src="' + G + 'hero.jpg">';
     var hero = bolum("ar-hero",
-      '<div class="ar-hero-k"><div class="ar-hero-t"><h1>Mekânınıza değer katan sistemler.</h1>' +
-      "<p>Mağaza ekipmanları, raf sistemleri ve mekânınıza özel çözümler.</p>" +
+      '<div class="ar-hero-k"><div class="ar-hero-t"><h1>' + (hb && hb.baslik ? kac(hb.baslik) : "Mekânınıza değer katan sistemler.") + "</h1>" +
+      "<p>" + (hb && hb.aciklama ? kac(hb.aciklama) : "Mağaza ekipmanları, raf sistemleri ve mekânınıza özel çözümler.") + "</p>" +
       '<div class="ar-hero-b"><a class="ar-btn" href="#kategoriler">Ürünleri keşfet</a>' +
       '<a class="ar-btn" target="_blank" rel="noopener" href="' + wa("Merhaba, projemi planlamak istiyorum.") + '">Projenizi planlayalım</a></div></div>' +
-      '<div class="ar-hero-g"><img fetchpriority="high" decoding="async" width="1800" height="1200" alt="Raf ve askı sistemleriyle donatılmış mağaza" src="' + G + 'hero.jpg"></div></div>', "Ana banner");
+      '<div class="ar-hero-g">' + (hb && hb.link ? '<a href="' + kac(hb.link) + '">' + heroImg + "</a>" : heroImg) + "</div></div>", "Ana banner");
 
     var kat = [
       ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Askılıklar", "/tekerlekli-esek-askiliklar"],
@@ -309,9 +383,15 @@
       ["v:vtr014", "Plastik mankenler", "/plastik-mankenler"],
       ["v:vtr016", "Seçkin ürünler", "/seckin-urunler"]
     ];
+    // KATEGORİ: <kutu adı>  ile panelden yüklenen resim o kutuda kullanılır;
+    // diğerleri katOto() ile kategorideki ilk ürünün Ticimax resminden otomatik alınır ("a:" ile seçilmiş görseller sabit kalır)
+    var katPanel = {};
+    (P.kategori || []).forEach(function (x) { if (x.baslik) katPanel[sade(x.baslik)] = x; });
     var kategori = bolum("ar-kat", '<div id="kategoriler" style="scroll-margin-top:90px">' + ustBas("Kategorileri keşfedin", "") +
       '<div class="ar-kat-g">' + kat.map(function (x) {
-        return '<a class="ar-kt" href="' + x[2] + '"><span class="ar-kr">' + resim(x[0], 480, x[1]) + "</span><b>" + x[1] + "</b></a>";
+        var pk = katPanel[sade(x[1])];
+        return '<a class="ar-kt" href="' + x[2] + '"' + (!pk && x[0].indexOf("a:") !== 0 ? " data-oto=\"1\"" : "") + '><span class="ar-kr">' +
+          (pk ? panelResim(pk, 480, x[1], 'loading="lazy" ') : resim(x[0], 480, x[1])) + "</span><b>" + x[1] + "</b></a>";
       }).join("") + '</div><button type="button" class="ar-btn ar-ince ar-kat-d">Tüm kategorileri göster</button></div>', "Ürün kategorileri");
 
     // seçkin ürünler: içerik anaSayfa() içinde Ticimax kartlarından doldurulur
@@ -320,13 +400,14 @@
       '<div class="ar-ur-k"><button type="button" class="ar-ok-d ar-geri ar-ur-geri" aria-label="Önceki ürünler">' + OK_D + '</button><span class="ar-ur-cz"><i></i></span><button type="button" class="ar-ok-d ar-ur-ileri" aria-label="Sonraki ürünler">' + OK_D + "</button></div>", "Seçkin ürünler");
     seckin.style.display = "none";
 
-    var d3 = ["3d-1.jpg", "3d-2.jpg", "3d-3.jpg"];
+    var d3 = P.d3 && P.d3.length ? P.d3 : ["3d-1.jpg", "3d-2.jpg", "3d-3.jpg"].map(function (x) { return { src: G + x, yerel: 1 }; });
+    function iki(k) { return (k < 10 ? "0" : "") + k; }
     var studyo = bolum("ar-3d",
       '<div id="3d-tasarim" style="scroll-margin-top:90px" class="ar-3d-k"><div class="ar-3d-gor"><div class="ar-sl-yol" role="region" aria-label="3D tasarım örnekleri">' +
-      d3.map(function (x, i) { return '<div class="ar-3d-s"><img ' + (i ? 'loading="lazy" ' : "") + 'decoding="async" width="1800" height="1125" alt="Acar Raf 3D tasarım örneği ' + (i + 1) + '" src="' + G + x + '"></div>'; }).join("") + "</div></div>" +
+      d3.map(function (x, i) { return '<div class="ar-3d-s">' + panelResim(x, 1800, x.baslik || "Acar Raf 3D tasarım örneği " + (i + 1), (i ? 'loading="lazy" ' : "") + 'width="1800" height="1125" ') + "</div>"; }).join("") + "</div></div>" +
       '<div class="ar-3d-t"><small>3D tasarım stüdyosu</small><h2>Mağazanızı açılmadan önce görün.</h2><p>Mekânınıza özel 3D tasarım ve projelendirme.</p>' +
       '<a class="ar-btn" target="_blank" rel="noopener" href="' + wa("Merhaba, mağazam için 3D tasarım ve proje talebi oluşturmak istiyorum.") + '">Proje talebi oluştur</a>' +
-      '<div class="ar-kon"><span class="ar-sayac" aria-live="polite">01 / 03</span>' +
+      '<div class="ar-kon"><span class="ar-sayac" aria-live="polite">01 / ' + iki(d3.length) + "</span>" +
       '<button type="button" class="ar-ok-d ar-geri ar-sl-geri" aria-label="Önceki görsel">' + OK_D + '</button><button type="button" class="ar-ok-d ar-sl-ileri" aria-label="Sonraki görsel">' + OK_D + "</button></div></div></div>", "3D tasarım stüdyosu");
 
     // mağaza teşhir sistemleri: bağımsız, büyük görseller
@@ -336,9 +417,15 @@
       ["ar-k", "magaza-aski.jpg", "Askı sistemleri", "Asma ve duvar tipi askı çözümleri", "/tekerlekli-esek-askiliklar"],
       ["ar-b", "magaza-4.jpg", "Butik mağaza düzenleri", "Ceket ve gömlek reyonları", "/ozel-raf-sistemleri"]
     ];
+    if (P.magaza && P.magaza.length) mg = P.magaza.map(function (x, i) {
+      var tek = P.magaza.length % 2 === 1 && i === P.magaza.length - 1;
+      return [tek ? "ar-tam" : (i % 4 === 0 || i % 4 === 3 ? "ar-b" : "ar-k"), x, x.baslik, x.aciklama, x.link || "/ozel-raf-sistemleri"];
+    });
     var magaza = bolum("ar-mg", '<div id="magaza-sistemleri" style="scroll-margin-top:90px">' + ustBas("Mağaza teşhir sistemleri", "", tumu("/ozel-raf-sistemleri", "Tümünü incele")) +
       '<div class="ar-mg-g">' + mg.map(function (x, i) {
-        return '<a class="ar-mg-k ' + x[0] + '" href="' + x[4] + '"><span class="ar-kr"><img loading="lazy" decoding="async" width="1600" height="1067" alt="' + x[2] + '" src="' + G + x[1] + '"></span><b>' + x[2] + OK_D + "</b><em>" + x[3] + "</em></a>";
+        var r = typeof x[1] === "string" ? { src: G + x[1] } : x[1];
+        return '<a class="ar-mg-k ' + x[0] + '" href="' + kac(x[4]) + '"><span class="ar-kr">' + panelResim(r, 1600, x[2] || "Acar Raf mağaza projesi", 'loading="lazy" width="1600" height="1067" ') + "</span>" +
+          (x[2] ? "<b>" + kac(x[2]) + OK_D + "</b>" : "") + (x[3] ? "<em>" + kac(x[3]) + "</em>" : "") + "</a>";
       }).join("") + "</div></div>", "Mağaza sistemleri");
 
     // sektöre özel çözümler
@@ -350,10 +437,13 @@
       ["sektor-hirdavat.jpg", "Hırdavat ve Takım Tezgah Panoları", "Delikli pano ve kancalı reyon sistemleri. Beyaz ve antrasit renk seçenekleri.", ""],
       ["sektor-lojistik.jpg", "Ağır Yük ve Depo Rafları", "Palet ve koli istifi için yüksek taşıma kapasiteli depo raf sistemleri.", ""]
     ];
+    if (P.sektor && P.sektor.length) sk = P.sektor.map(function (x) { return [x, x.baslik, x.aciklama, x.link]; });
     var sektor = bolum("ar-sk", ustBas("Sektöre özel çözümler", "Market, depo, hırdavat ve hafif rack sistemleri") +
       '<div class="ar-sc-g">' + sk.map(function (x, i) {
-        var h = x[3] || wa("Merhaba, " + x[1] + " için teklif almak istiyorum.");
-        return '<a class="ar-sc" ' + (x[3] ? "" : 'target="_blank" rel="noopener" ') + 'href="' + h + '"><span class="ar-kr"><img loading="lazy" decoding="async" width="1200" height="900" alt="' + x[1] + '" src="' + G + x[0] + '"></span><b>' + x[1] + '</b><span class="ar-y">' + x[2] + "</span><em>" + (x[3] ? "İncele" : "Teklif alın") + " " + OK + "</em></a>";
+        var h = x[3] || wa("Merhaba, " + (x[1] || "sektörel raf sistemleri") + " için teklif almak istiyorum.");
+        var r = typeof x[0] === "string" ? { src: G + x[0] } : x[0];
+        return '<a class="ar-sc" ' + (x[3] ? "" : 'target="_blank" rel="noopener" ') + 'href="' + kac(h) + '"><span class="ar-kr">' + panelResim(r, 1200, x[1] || "Acar Raf sektörel çözüm", 'loading="lazy" width="1200" height="900" ') + "</span>" +
+          (x[1] ? "<b>" + kac(x[1]) + "</b>" : "") + (x[2] ? '<span class="ar-y">' + kac(x[2]) + "</span>" : "") + "<em>" + (x[3] ? "İncele" : "Teklif alın") + " " + OK + "</em></a>";
       }).join("") + "</div>", "Sektöre özel çözümler");
 
     // hizmet süreci
@@ -369,6 +459,11 @@
     // birleşik portfolyo: tamamlanan mağaza projeleri (Instagram)
     var instaAdres = "https://www.instagram.com/" + AYAR.instagram + "/";
     var proje = bolum("ar-insta", ustBas("Tamamlanan projeler", "Kurduğumuz mağazaların fotoğraf ve videoları.", tumu("/projeler", "Projeleri keşfet") + tumu(instaAdres, "@" + AYAR.instagram, true)) +
+      (P.proje && P.proje.length ? '<div class="ar-pj-g">' + P.proje.map(function (x) {
+        var ic = '<span class="ar-kr">' + panelResim(x, 1200, x.baslik || "Acar Raf tamamlanan proje", 'loading="lazy" width="1200" height="900" ') + "</span>" +
+          (x.baslik ? "<b>" + kac(x.baslik) + "</b>" : "") + (x.aciklama ? "<em>" + kac(x.aciklama) + "</em>" : "");
+        return x.link ? '<a class="ar-pj" href="' + kac(x.link) + '">' + ic + "</a>" : '<div class="ar-pj">' + ic + "</div>";
+      }).join("") + "</div>" : "") +
       '<div class="ar-ig-ser"></div><button type="button" class="ar-btn ar-ince ar-ig-d">Daha fazla gönderi göster</button>', "Tamamlanan projeler");
 
     var alt = bolum("ar-alt", "<div>" +
@@ -493,6 +588,56 @@
     } else basla();
   }
   var anaKuruldu = false;
+  // kategori kutuları: her kategorinin ilk ürün resmi Ticimax kategori sayfasından otomatik alınır (12 saat önbellek)
+  function katOto(kok) {
+    var kutular = [].slice.call(kok.querySelectorAll(".ar-kt"));
+    var oto = kutular.filter(function (k) { return k.hasAttribute("data-oto"); });
+    if (!oto.length || !window.fetch) return;
+    var ANAH = "arKatGorsel1", veri = null;
+    try { var c = JSON.parse(localStorage.getItem(ANAH) || "null"); if (c && Date.now() - c.t < 432e5) veri = c.g; } catch (e) {}
+    function dosya(src) { var m = /\/UrunResimleri\/(?:buyuk|thumb|kucuk|orta)\/([^"'?\s]+)/.exec(src || ""); return m ? m[1] : ""; }
+    function uygula(g) {
+      var kul = {};
+      kutular.forEach(function (k) { var im = k.querySelector("img"); var d = im && dosya(im.getAttribute("src")); if (d && !k.hasAttribute("data-oto")) kul[d] = 1; });
+      oto.forEach(function (k) {
+        var liste = g[k.getAttribute("href")] || [], d = "";
+        for (var i = 0; i < liste.length && !d; i++) if (!kul[liste[i]]) d = liste[i];
+        if (!d) return;
+        kul[d] = 1;
+        var im = k.querySelector("img"); if (!im) return;
+        var r = gorsel("t:" + d, 480);
+        if (im.getAttribute("src") === r.src) return;
+        im.onerror = function () { this.onerror = null; this.src = r.yedek; };
+        im.src = r.src;
+      });
+    }
+    if (veri) { uygula(veri); return; }
+    var adresler = [];
+    oto.forEach(function (k) { var h = k.getAttribute("href"); if (adresler.indexOf(h) < 0) adresler.push(h); });
+    var g = {}, sira = 0, biten = 0;
+    function sonraki() {
+      if (sira >= adresler.length) return;
+      var h = adresler[sira++];
+      fetch(h, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        var i = t.indexOf('id="ProductPageProductList"'), liste = [];
+        if (i >= 0) {
+          var re = /class="productImage"[\s\S]{0,400}?<img[^>]*?(?:data-original|src)=["']([^"']+)["']/g, m;
+          re.lastIndex = i;
+          while ((m = re.exec(t)) && liste.length < 6) { var d = dosya(m[1]); if (d && liste.indexOf(d) < 0) liste.push(d); }
+        }
+        g[h] = liste;
+      }).catch(function () {}).then(function () {
+        biten++;
+        if (biten === adresler.length) {
+          uygula(g);
+          try { localStorage.setItem(ANAH, JSON.stringify({ t: Date.now(), g: g })); } catch (e) {}
+        } else sonraki();
+      });
+    }
+    function basla() { for (var j = 0; j < 3; j++) sonraki(); }
+    if (document.readyState === "complete") setTimeout(basla, 300); else window.addEventListener("load", function () { setTimeout(basla, 300); });
+  }
+
   function anaSayfa() {
     if (anaKuruldu || !anaSayfaAcikMi()) return;
     var kap = document.getElementById("mainHolder_divDesign");
@@ -507,11 +652,13 @@
       document.head.appendChild(f);
     }
     document.body.classList.add("ar-ana");
-    var B = anaBolumler();
+    var B = anaBolumler(panelBloklari(kap).P);
+    panelBloklariniGizle();
     [B.kat, B.hero, B.hizli].forEach(function (b) { kap.insertBefore(b, kap.firstChild); });
     var kd = B.kat.querySelector(".ar-kat-d"), kg = B.kat.querySelector(".ar-kat-g");
     if (kd) kd.addEventListener("click", function () { kg.classList.add("ar-hepsi"); kd.style.display = "none"; });
     sliderKur(B.studyo);
+    katOto(B.kat);
     // seçkin ürünler: /seckin-urunler kategori sayfasındaki gerçek ürünlerden
     var sira = [B.seckin, B.studyo, B.magaza, B.sektor, B.surec, B.proje];
     var ref = B.kat;
@@ -649,7 +796,7 @@
       setTimeout(function () { var k = cek.querySelector(".ar-cek-kapat"); if (k) k.focus(); }, 60);
     }, true);
   }
-  function calis() { try { urunSayfasi(); kartlar(); } catch (e) {} try { anaSayfa(); } catch (e) {} try { ekler(); } catch (e) {} }
+  function calis() { try { urunSayfasi(); kartlar(); } catch (e) {} try { panelBloklariniGizle(); } catch (e) {} try { anaSayfa(); } catch (e) {} try { ekler(); } catch (e) {} }
   var zaman;
   function baslat() {
     calis();
