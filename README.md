@@ -105,4 +105,5 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 
 ### Ana sayfa slider (anasayfa-gorseller/)
 - Slider görselleri 1500x960 birleşik resimlerdir (sol/sağ iki pano). Kaynak fotoğraflar kullanıcıdan gelmiştir; üzerlerindeki yazı ve logolar temizlenmiştir.
-- Instagram gönderileri `INSTA_GONDERILER` listesindedir (site-geneli-kodu.js); yeni gönderi eklemek için bağlantıyı listeye yazmak yeterlidir.
+- Instagram gönderileri `INSTA_GONDERILER` listesindedir (site-geneli-kodu.js); yeni gönderi eklemek için bağlantıyı listeye yazmak yeterlidir (adres sonunda `/` olmalı, `?utm...` kısmı yazılmaz). Gönderiler sabit boyutlu iframe (`.../embed/`) olarak gösterilir; böylece sayfa düzeni bozulmaz.
+- Slider şu an 11 slayt içerir: market, gondol, depo (2), mağaza (3), hırdavat, hafif rack, 3D tasarım, özel üretim. Birleşik görseller `anasayfa-gorseller/` içindedir; `elbise-askisi.jpg` kategori kutusu içindir (`a:` ön eki).

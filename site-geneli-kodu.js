@@ -100,13 +100,27 @@
   var ANA = { acik: false };
   // Instagram gönderi/reels bağlantıları: buraya eklenenler ana sayfada "Kurduğumuz mağazalar" bölümünde gösterilir
   var INSTA_GONDERILER = [
+    "https://www.instagram.com/p/DYACfatDCCK/",
+    "https://www.instagram.com/reel/CxnuBGvsVPw/",
+    "https://www.instagram.com/reel/CxserQksr0t/",
+    "https://www.instagram.com/reel/DOL2fcgDNdV/",
+    "https://www.instagram.com/reel/DFLR-rWMbb_/",
+    "https://www.instagram.com/reel/DFU97easqQH/",
+    "https://www.instagram.com/reel/DE8LlgpO0ZN/",
+    "https://www.instagram.com/reel/DFGcIZou9AO/",
+    "https://www.instagram.com/reel/DE2dzCjO0Gp/",
+    "https://www.instagram.com/reel/DE24ZEauA76/",
+    "https://www.instagram.com/reel/DE5Eq54MYW4/",
+    "https://www.instagram.com/reel/DEuqynSIbJY/",
+    "https://www.instagram.com/reel/DEqKOWFOAFh/",
+    "https://www.instagram.com/reel/C0okCfNsamj/",
+    "https://www.instagram.com/reel/C6yghlUoCdy/",
+    "https://www.instagram.com/reel/DC4KC6XM83L/",
     "https://www.instagram.com/p/DdWUsSQMVrR/",
     "https://www.instagram.com/p/DdV9uYcjli-/",
     "https://www.instagram.com/p/DbGP9qJjjbo/",
     "https://www.instagram.com/reel/DOT24ywDKvf/",
-    "https://www.instagram.com/reel/DOL2fcgDNdV/",
     "https://www.instagram.com/reel/DHlUXBEsh8R/",
-    "https://www.instagram.com/reel/DFU97easqQH/",
     "https://www.instagram.com/reel/DEzcHDaONns/"
   ];
   function anaSayfaAcikMi() {
@@ -125,6 +139,7 @@
   }
   // görseller: "t:" ile başlayanlar Ticimax ürün resmi, "v:" ile başlayanlar depodaki vitrin görseli
   function gorsel(g, gen) {
+    if (g.indexOf("a:") === 0) return { src: KAYNAK + "anasayfa-gorseller/" + g.slice(2), yedek: "" };
     if (g.indexOf("v:") === 0) return { src: KAYNAK + "vitrin-gorseller/" + (gen > 500 ? "" : "kucuk/") + g.slice(2) + "-1.jpg", yedek: "" };
     var d = g.slice(2);
     return {
@@ -253,10 +268,13 @@
     ".ar-bk.ar-yan span.ar-acik{display:block;color:var(--g);font-size:14px;margin-top:6px;line-height:1.4}",
     ".ar-bk.ar-yan i.ar-git{background:var(--k);color:#fff;align-self:flex-start}",
     "@media (max-width:1024px){.ar-bk.ar-yan{grid-column:span 6}}",
-    "@media (max-width:600px){.ar-bk:last-child:nth-child(odd){grid-column:span 2;aspect-ratio:16/9}.ar-bk.ar-yan{grid-column:span 2;aspect-ratio:16/9}.ar-bk.ar-yan .ar-yazi{padding:14px}.ar-bk.ar-yan b{font-size:18px}.ar-bk.ar-yan span.ar-acik{display:none}}",
+    "@media (max-width:600px){.ar-bk:last-child:nth-child(odd){grid-column:span 2;aspect-ratio:4/3}.ar-bk:last-child:nth-child(odd) img{object-position:center 60%}.ar-bk.ar-yan{grid-column:span 2;aspect-ratio:16/9}.ar-bk.ar-yan .ar-yazi{padding:14px}.ar-bk.ar-yan b{font-size:18px}.ar-bk.ar-yan span.ar-acik{display:none}}",
     /* instagram yatay şerit */
     ".ar-ig-ser{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(340px,86%);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;align-items:start}",
-    ".ar-ig-k{scroll-snap-align:start}"
+    ".ar-ig-k{scroll-snap-align:start;height:690px;border:1px solid #e3e0dc;border-radius:14px;overflow:hidden;background:#fff}",
+    ".ar-ig-k iframe{display:block;width:100%;height:100%;border:0}",
+    ".ar-insta{overflow:hidden;position:relative;clear:both}",
+    "@media (max-width:600px){.ar-ig-k{height:640px}}"
   ].join("");
 
   function anaBolumler() {
@@ -268,16 +286,20 @@
       ["t:konik-baston-duz-krom-konik-dikmeye-ge-bec3b-.jpg", "Aksesuar", "Kanca ve Bastonlar", "", "/metal-raf-aksesuarlari", ""],
       ["v:vtr001", "Teşhir", "Özel Standlar", "", "/ozel-standlar", "ar-genis"],
       ["t:havuz-sepet-tekerlekli-tel-sepet-magaz-9c0c-0.png", "Teşhir ve satış", "Tel Sepetler ve Panolar", "", "/tel-sepetler-ve-panolar", "ar-genis"],
-      ["t:10lu-siyah-luks-elbise-askisi-ceket-ve-9d56-9.png", "Konfeksiyon", "Elbise Askıları", "", "/elbise-askilari", "ar-genis"]
+      ["a:elbise-askisi.jpg", "Konfeksiyon", "Elbise Askıları", "", "/elbise-askilari", "ar-genis"]
     ];
     // ana slider
     var slaytlar = [
       { g: "market.jpg", u: "Market ve bakkal", b: "Market ve Bakkal Raf Sistemleri", y: "Duvar tipi ve orta gondol market rafları. Reyonunuzun ölçüsüne göre üretiyoruz.", l: "", d: "Teklif alın" },
+      { g: "market-gondol.jpg", u: "Market ve bakkal", b: "Market Gondol Raf Modelleri", y: "Pano, ayarlı raf ve sepet aparatlı gondol modelleri. Renk ve ölçüyü siz belirleyin.", l: "", d: "Teklif alın" },
       { g: "depo.jpg", u: "Depo ve arşiv", b: "Depo ve Arşiv Raf Sistemleri", y: "Cıvatasız çelik raflar; tek ünite veya bitişik sistem, 4 ile 7 kat seçenekleriyle.", l: "/celik-raf-sistemleri", d: "Çelik rafları incele", l2: "", d2: "Teklif alın" },
+      { g: "depo-2.jpg", u: "Depo, arşiv ve kiler", b: "Depo ve Kiler Raf Çözümleri", y: "Koli, kasa ve arşiv kutuları için çelik ve ahşap tablalı raflar. Alanınızın ölçüsüne göre üretilir.", l: "/celik-raf-sistemleri", d: "Çelik rafları incele", l2: "", d2: "Teklif alın" },
       { g: "magaza.jpg", u: "Mağaza ve butik", b: "Mağaza Raf Sistemleri", y: "Duvara monte konik dikme, AB1, UB1 ve baston sistemleriyle ayarlanabilir raf ve askı çözümleri.", l: "/metal-raf-aksesuarlari", d: "Sistemleri incele", l2: "/ozel-raf-sistemleri", d2: "Özel raf sistemleri" },
+      { g: "magaza-2.jpg", u: "Giyim mağazası", b: "Giyim Mağazası Raf ve Askı Sistemleri", y: "Duvar askıları, cam raflı üniteler, tekerlekli askılıklar ve teşhir masaları.", l: "/tekerlekli-esek-askiliklar", d: "Askılıkları incele", l2: "", d2: "Teklif alın" },
+      { g: "magaza-3.jpg", u: "Butik ve konsept mağaza", b: "Butik ve Konsept Mağaza Çözümleri", y: "Boru, ahşap ve metal birleşimli özel raf sistemleri; mağaza konseptinize göre hazırlanır.", l: "/ozel-raf-sistemleri", d: "Özel raf sistemleri", l2: "", d2: "Teklif alın" },
       { g: "hirdavat.jpg", u: "Hırdavat ve atölye", b: "Hırdavat ve Takım Tezgah Panoları", y: "Delikli pano ve kancalı reyon sistemleri. Beyaz ve antrasit renk seçenekleri.", l: "", d: "Teklif alın" },
       { g: "hafif-rack.jpg", u: "Depo ve ağır yük", b: "Hafif Rack Raf Sistemleri", y: "Koli ve kasa istifi için ayarlanabilir raf aralıklı, yüksek taşıma kapasiteli rack sistemleri.", l: "", d: "Teklif alın" },
-      { g: "market-gondol.jpg", u: "Market ve bakkal", b: "Market Gondol Raf Modelleri", y: "Pano, ayarlı raf ve sepet aparatlı gondol modelleri. Renk ve ölçüyü siz belirleyin.", l: "", d: "Teklif alın" },
+      { g: "3d-tasarim.jpg", u: "3D çizim ve dekorasyon", b: "3D Tasarım ve Mağaza Dekorasyonu", y: "Mağazanızı kurmadan önce 3 boyutlu çizimle görün. Raf dizilimi, renkler ve yerleşim planı birlikte hazırlanır.", l: "", d: "3D çizim talep edin", l2: "/seckin-urunler", d2: "Projelerimiz" },
       { g: "ozel-uretim.jpg", u: "Projenize özel", b: "Mağazanıza Özel Üretim", y: "Ölçü, renk ve kaplama sizden; tasarım ve üretim bizden. Ürettiğimiz projelerden örnekler.", l: "/seckin-urunler", d: "Projeleri incele", l2: "", d2: "Teklif alın" }
     ];
     var kat = [
@@ -333,8 +355,8 @@
       '<div class="ar-bas"><div><h2>Kurduğumuz mağazalar</h2><p>Tamamladığımız projelerin fotoğraf ve videoları Instagram hesabımızda.</p></div>' +
       '<a class="ar-tumu" target="_blank" rel="noopener" href="' + instaAdres + '">@' + AYAR.instagram + " " + OK + "</a></div>" +
       (INSTA_GONDERILER.length ?
-        '<div class="ar-ig-ser">' + INSTA_GONDERILER.map(function (u) {
-          return '<div class="ar-ig-k"><blockquote class="instagram-media" data-instgrm-permalink="' + u + '" data-instgrm-version="14" style="margin:0;width:100%;min-width:0;max-width:100%"><a href="' + u + '" target="_blank" rel="noopener">Instagram gönderisini görüntüle</a></blockquote></div>';
+        '<div class="ar-ig-ser">' + INSTA_GONDERILER.map(function (u, i) {
+          return '<div class="ar-ig-k"><iframe loading="lazy" title="Instagram gönderisi ' + (i + 1) + '" src="' + u + 'embed/" scrolling="no" allowtransparency="true" allowfullscreen="true" frameborder="0"></iframe></div>';
         }).join("") + "</div>" :
         '<a class="ar-ig-kart" target="_blank" rel="noopener" href="' + instaAdres + '"><span class="ar-ig-logo">' + IG_SVG + "</span><span><b>@" + AYAR.instagram + "</b>Mağaza kurulumlarımızı ve yeni projelerimizi izleyin</span><i>Takip et</i></a>"));
     var wa = "https://wa.me/" + AYAR.whatsapp + "?text=" + encodeURIComponent("Merhaba, ürünleriniz hakkında bilgi almak istiyorum.");
@@ -405,10 +427,6 @@
     // Instagram bölümü tüm ürünlerden önce
     var u11 = document.getElementById("urunblok_11");
     if (u11 && u11.previousSibling) u11.parentNode.insertBefore(B.insta, u11.previousSibling); else kap.insertBefore(B.insta, B.alt.parentNode ? B.alt : null);
-    if (INSTA_GONDERILER.length) {
-      if (window.instgrm && window.instgrm.Embeds) { try { window.instgrm.Embeds.process(); } catch (e) {} }
-      else if (!document.getElementById("ar-ig-js")) { var ig = document.createElement("script"); ig.id = "ar-ig-js"; ig.async = true; ig.src = "https://www.instagram.com/embed.js"; document.body.appendChild(ig); }
-    }
     kap.appendChild(B.alt);
     // ürün kaydırıcılarında otomatik kaymayı durdur (müşteri kendi kaydırsın)
     function durdur() {
