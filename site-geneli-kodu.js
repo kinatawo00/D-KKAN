@@ -157,161 +157,202 @@
   var OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var ANA_CSS = [
     "body.ar-ana [id^=sliderblok_],body.ar-ana [id^=resimblok_],body.ar-ana [id^=multiblok_],body.ar-ana [id^=boshtml_],body.ar-ana #urunblok_10,body.ar-ana [id^=urunblok_] .JKatAdi{display:none!important}",
-    ".ar-ana-b{--t:#e2701f;--k:#1c1f23;--g:#62676d;--z:#f5f1ec;font-family:inherit;color:var(--k);box-sizing:border-box}",
+    "body.ar-ana,body.ar-ana #mainHolder_divDesign{background:#F7F5EF}",
+    "body.ar-ana #mainHolder_divDesign .landing-block{background:transparent!important}",
+    ".ar-ana-b{--bg:#F7F5EF;--kr:#EAE5DB;--an:#252A27;--gr:#5d625e;--ci:#d6d0c3;font-family:Lato,'Helvetica Neue',Arial,sans-serif;color:var(--an);box-sizing:border-box;padding:clamp(28px,4vw,52px) 0 0}",
     ".ar-ana-b *{box-sizing:border-box}.ar-ana-b a{text-decoration:none;color:inherit}",
+    ".ar-ana-b img{display:block;max-width:100%;height:auto}",
     ".ar-ana-ic{max-width:1280px;margin:0 auto;padding:0 16px}",
-    ".ar-ana-b h2{font-size:clamp(21px,2.4vw,28px);line-height:1.2;margin:0;font-weight:800;letter-spacing:-.01em}",
-    ".ar-bas{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}",
-    ".ar-bas p{margin:4px 0 0;color:var(--g);font-size:15px}",
-    ".ar-tumu{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--k)!important;font-size:15px;white-space:nowrap;border-bottom:2px solid var(--t);padding-bottom:2px}",
+    ".ar-ana-b h1,.ar-ana-b h2,.ar-ana-b h3{font-family:inherit;color:var(--an);margin:0}",
+    ".ar-ana-b h2{font-size:clamp(24px,2.5vw,32px);line-height:1.15;font-weight:900;letter-spacing:-.01em}",
+    ".ar-ana-b a:focus-visible,.ar-ana-b button:focus-visible,.ar-ana-b [tabindex]:focus-visible{outline:2px solid var(--an);outline-offset:3px}",
+    ".ar-bas{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}",
+    ".ar-bas p{margin:6px 0 0;color:var(--gr);font-size:16px;line-height:1.45}",
+    ".ar-tumu{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;font-size:15px;color:var(--an)!important;white-space:nowrap;border-bottom:1px solid var(--an)}",
     ".ar-tumu svg{width:16px;height:16px}",
-    /* vitrin (bento) */
-    ".ar-vit{padding:20px 0 8px}",
-    /* tüm ürün fotoğrafları dikey (2:3): kutular da bu orana göre; fotoğraf kutuyu tamamen doldurur */
-    ".ar-vit h1{font-size:clamp(20px,2.2vw,26px);font-weight:800;margin:0 0 14px;letter-spacing:-.01em;color:var(--k)}",
-    ".ar-bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}",
-    ".ar-bk{grid-column:span 3;position:relative;display:block;border-radius:18px;overflow:hidden;background:var(--z);isolation:isolate;aspect-ratio:2/3}",
-    ".ar-bk.ar-genis{grid-column:span 4;aspect-ratio:4/5}",
-    ".ar-bk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .35s;z-index:-1}",
-    ".ar-bk:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.66),rgba(0,0,0,.14) 50%,rgba(0,0,0,0) 70%);z-index:-1;pointer-events:none}",
-    ".ar-bk:hover img{transform:scale(1.04)}",
-    ".ar-bk .ar-yazi{position:absolute;left:20px;top:20px;right:20px}",
-    ".ar-bk small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd2ad;margin-bottom:6px}",
-    ".ar-bk b{display:block;font-size:20px;line-height:1.15;font-weight:800;color:#fff}",
-    ".ar-bk.ar-genis b{font-size:clamp(22px,2.2vw,28px)}",
-    ".ar-bk span.ar-acik{display:none}",
-    ".ar-bk.ar-genis span.ar-acik{display:block;font-size:14px;color:#f1f1f1;margin-top:6px;line-height:1.4;max-width:90%}",
-    ".ar-bk i.ar-git{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-style:normal;font-weight:700;font-size:14px;background:#fff;color:var(--k);padding:8px 13px;border-radius:999px}",
-    ".ar-bk i.ar-git svg{width:15px;height:15px}",
-    /* kategori şeridi */
-    ".ar-ks{padding:26px 0 6px}",
-    ".ar-kser{display:grid;grid-template-columns:repeat(8,1fr);gap:14px}",
-    ".ar-kk{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:700;font-size:14px;line-height:1.25}",
-    ".ar-kk span.ar-y{width:100%;aspect-ratio:1;border-radius:50%;background:var(--z);overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid transparent;transition:border-color .2s}",
-    ".ar-kk:hover span.ar-y{border-color:var(--t)}",
-    ".ar-kk img{width:100%;height:100%;object-fit:cover}",
-    /* ürün blok başlıkları */
-    ".ar-blokbas{padding:30px 0 0}",
-    /* özel üretim galerisi */
-    ".ar-gal{padding:36px 0 6px}",
-    ".ar-gal .ar-ana-ic{position:relative}",
-    ".ar-seritler{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/5);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}",
-    ".ar-gk{scroll-snap-align:start;position:relative;border-radius:16px;overflow:hidden;background:var(--z);aspect-ratio:2/3;display:block}",
-    ".ar-gk img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}",
-    ".ar-gk:hover img{transform:scale(1.04)}",
-    ".ar-gk span{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700;font-size:14px;line-height:1.3}",
-    ".ar-gk span em{display:block;font-style:normal;font-weight:600;font-size:12px;color:#ffd2ad;margin-top:3px}",
+    ".ar-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;background:var(--an);color:#fff!important;font-weight:700;font-size:15px;border:1px solid var(--an);border-radius:2px;cursor:pointer;font-family:inherit;transition:background .2s,color .2s}",
+    ".ar-btn:hover{background:#3a413d}",
+    ".ar-btn.ar-ince{background:transparent;color:var(--an)!important}.ar-btn.ar-ince:hover{background:var(--an);color:#fff!important}",
+    /* hızlı gezinme */
+    ".ar-ana-b.ar-hizli{padding:0;background:var(--kr)}",
+    ".ar-hizli nav{max-width:1280px;margin:0 auto;padding:0 10px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.ar-hizli nav::-webkit-scrollbar{display:none}",
+    ".ar-hizli a{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 14px;font-weight:700;font-size:15px;white-space:nowrap;border-bottom:2px solid transparent}",
+    ".ar-hizli a:hover{border-bottom-color:var(--an)}",
+    /* ana banner */
+    ".ar-ana-b.ar-hero{padding-top:clamp(16px,2.4vw,28px)}",
+    ".ar-hero-k{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--kr);min-height:clamp(340px,37vw,500px)}",
+    ".ar-hero-t{padding:clamp(24px,4.2vw,60px);display:flex;flex-direction:column;justify-content:center}",
+    ".ar-hero h1{font-size:clamp(30px,3.7vw,50px);line-height:1.08;font-weight:900;letter-spacing:-.02em;margin-bottom:14px}",
+    ".ar-hero p{margin:0 0 26px;font-size:clamp(15px,1.4vw,18px);line-height:1.5;color:var(--gr);max-width:34ch}",
+    ".ar-hero-b{display:flex;gap:12px;flex-wrap:wrap}",
+    ".ar-hero-g{position:relative;min-height:240px}.ar-hero-g img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
+    /* kategoriler */
+    ".ar-kat-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px}",
+    ".ar-kt{display:block}",
+    ".ar-kt .ar-kr{display:block;aspect-ratio:2/3;background:var(--kr);overflow:hidden}",
+    ".ar-kt img{width:100%;height:100%;object-fit:cover;transition:transform .35s}.ar-kt:hover img{transform:scale(1.03)}",
+    ".ar-kt b{display:block;margin-top:10px;font-size:16px;font-weight:700;line-height:1.25}",
+    ".ar-kat-d{display:none;margin:18px auto 0}",
+    /* seçkin ürünler: Ticimax ürün kartları */
+    "body.ar-ana #mainHolder_divDesign .productItem .productImage{aspect-ratio:2/3;background:#EAE5DB;overflow:hidden}",
+    "body.ar-ana #mainHolder_divDesign .productItem .productImage a{display:block;width:100%;height:100%}",
+    "body.ar-ana #mainHolder_divDesign .productItem .productImage img{width:100%!important;height:100%!important;object-fit:cover}",
+    "body.ar-ana #mainHolder_divDesign .productItem .productName a{font-weight:700;color:#252A27}",
+    ".ar-ana-b.ar-blokbas{padding-bottom:4px}",
+    /* 3D tasarım */
+    ".ar-3d-k{display:grid;grid-template-columns:minmax(0,13fr) minmax(0,7fr);gap:clamp(20px,3.2vw,48px);align-items:center}",
+    ".ar-sl-yol{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.ar-sl-yol::-webkit-scrollbar{display:none}",
+    ".ar-sl-yol>*{flex:0 0 100%;min-width:0;scroll-snap-align:start}",
+    ".ar-3d-s img{width:100%;aspect-ratio:8/5;object-fit:cover}",
+    ".ar-3d-t small,.ar-ay small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gr);margin-bottom:12px}",
+    ".ar-3d-t h2{margin-bottom:12px}.ar-3d-t p{margin:0 0 22px;color:var(--gr);font-size:17px;line-height:1.5}",
+    ".ar-kon{display:flex;align-items:center;gap:12px;margin-top:22px}",
+    ".ar-sayac{font-weight:700;font-size:16px;min-width:64px;letter-spacing:.02em}",
+    ".ar-ok-d{width:46px;height:46px;border:1px solid var(--an);background:transparent;color:var(--an);border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}",
+    ".ar-ok-d svg{width:18px;height:18px}.ar-ok-d.ar-geri svg{transform:scaleX(-1)}.ar-ok-d:hover{background:var(--an);color:#fff}",
+    /* mağaza sistemleri */
+    ".ar-mg-b{position:relative;display:block}.ar-mg-b img{width:100%;aspect-ratio:2/1;object-fit:cover}",
+    ".ar-mg-ad{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 22px}",
+    ".ar-mg-ad h3{font-size:clamp(20px,2vw,26px);font-weight:900}",
+    ".ar-mg-alt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}",
+    ".ar-mg-k img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform .35s}.ar-mg-k .ar-kr{display:block;overflow:hidden;background:var(--kr)}.ar-mg-k:hover img{transform:scale(1.03)}",
+    ".ar-mg-k b{display:block;margin-top:10px;font-size:17px;font-weight:700}",
+    /* sektör çözümleri (kaydırmalı) */
+    ".ar-sk-s{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--kr)}",
+    ".ar-ay{padding:clamp(22px,3.6vw,48px);display:flex;flex-direction:column;justify-content:center}",
+    ".ar-ay h3{font-size:clamp(22px,2.4vw,32px);line-height:1.12;font-weight:900;margin-bottom:10px}",
+    ".ar-ay p{margin:0 0 20px;color:var(--gr);font-size:16px;line-height:1.5}",
+    ".ar-ay .ar-hero-b{margin-bottom:0}",
+    ".ar-sk-s img{width:100%;height:100%;aspect-ratio:1500/960;object-fit:cover}",
+    ".ar-sk-k{display:flex;align-items:center;gap:12px;padding:14px 0 0}",
+    /* süreç */
+    ".ar-sur{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}",
+    ".ar-sur li{background:var(--kr);padding:22px 20px 24px}",
+    ".ar-sur span{display:block;font-size:28px;font-weight:900;color:#7d817c;line-height:1;margin-bottom:14px}",
+    ".ar-sur b{display:block;font-size:18px;font-weight:700}",
+    /* projeler */
+    ".ar-ger{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,22%);gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;scrollbar-width:thin}",
+    ".ar-gk{scroll-snap-align:start;display:block}.ar-gk .ar-kr{display:block;aspect-ratio:2/3;background:var(--kr);overflow:hidden}.ar-gk img{width:100%;height:100%;object-fit:cover}",
+    ".ar-gk b{display:block;margin-top:10px;font-size:15px;font-weight:700;line-height:1.3}",
     /* instagram */
-    ".ar-insta{padding:36px 0 6px}",
-    ".ar-ig-ser{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}",
-    ".ar-ig-k{min-width:0}",
-    ".ar-ig-kart{display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:18px;color:#fff!important;background:linear-gradient(90deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}",
-    ".ar-ig-kart .ar-ig-logo{width:52px;height:52px;flex:none;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}",
-    ".ar-ig-kart .ar-ig-logo svg{width:30px;height:30px}",
-    ".ar-ig-kart b{display:block;font-size:18px}",
-    ".ar-ig-kart span{font-size:14px;line-height:1.4}",
-    ".ar-ig-kart i{margin-left:auto;font-style:normal;font-weight:800;background:#fff;color:#c13584;padding:10px 18px;border-radius:999px;white-space:nowrap}",
-    "@media (max-width:860px){.ar-ig-ser{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory}.ar-ig-k{scroll-snap-align:start}}",
-    "@media (max-width:600px){.ar-ig-kart{display:grid;grid-template-columns:52px 1fr;gap:10px 14px;padding:18px}.ar-ig-kart i{grid-column:2;justify-self:start;margin:0}}",
-    /* alt şerit */
-    ".ar-alt{padding:34px 0 36px}",
-    ".ar-alt .ar-ana-ic>div{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e7e2dc;border-bottom:1px solid #e7e2dc}",
-    ".ar-alt .ar-m{padding:18px 16px;font-size:14px;color:var(--g);line-height:1.4;border-left:1px solid #e7e2dc}",
-    ".ar-alt .ar-m:first-child{border-left:0}",
-    ".ar-alt .ar-m b{display:block;color:var(--k);font-size:15px;margin-bottom:2px}",
-    ".ar-alt .ar-m a{color:var(--t);font-weight:700}",
-    /* tablet / telefon */
-    "@media (max-width:1024px){.ar-bento{grid-template-columns:repeat(6,1fr)}.ar-bk.ar-genis{grid-column:span 2;aspect-ratio:2/3}.ar-bk{grid-column:span 3;aspect-ratio:4/5}",
-    ".ar-kser{grid-template-columns:repeat(4,1fr)}.ar-seritler{grid-auto-columns:calc((100% - 24px)/3)}.ar-alt .ar-ana-ic>div{grid-template-columns:1fr 1fr}.ar-alt .ar-m:nth-child(3){border-left:0}.ar-alt .ar-m:nth-child(n+3){border-top:1px solid #e7e2dc}}",
-    "@media (max-width:600px){.ar-vit{padding-top:12px}.ar-bento{grid-template-columns:1fr 1fr;gap:10px}.ar-bk,.ar-bk.ar-genis{grid-column:span 1;aspect-ratio:2/3;border-radius:14px}",
-    ".ar-bk.ar-genis span.ar-acik{display:none}.ar-bk .ar-yazi{left:14px;top:14px;right:14px}.ar-bk b,.ar-bk.ar-genis b{font-size:17px}.ar-bk i.ar-git{padding:7px 11px;font-size:13px;margin-top:10px}",
-    ".ar-bk.ar-ilk{grid-column:span 2;aspect-ratio:auto;display:grid;grid-template-columns:1.1fr 1fr}.ar-bk.ar-ilk:after{display:none}",
-    ".ar-bk.ar-ilk img{position:relative;inset:auto;order:2;z-index:0;aspect-ratio:2/3;height:auto}",
-    ".ar-bk.ar-ilk .ar-yazi{position:static;order:1;padding:18px 16px;display:flex;flex-direction:column;justify-content:center}",
-    ".ar-bk.ar-ilk small{color:var(--t)}.ar-bk.ar-ilk b{color:var(--k);font-size:24px}.ar-bk.ar-ilk span.ar-acik{display:block;color:var(--g);font-size:14px;margin-top:6px}",
-    ".ar-bk.ar-ilk i.ar-git{background:var(--k);color:#fff;align-self:flex-start}",
-    ".ar-kser{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:84px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;gap:12px}",
-    ".ar-kk{scroll-snap-align:start;font-size:12.5px}",
-    ".ar-seritler{grid-auto-columns:62%;margin:0 -16px;padding:0 16px 8px}.ar-tumu{font-size:14px}.ar-bas p{font-size:14px}}",
-    /* ana slider */
-    ".ar-gizli{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
-    ".ar-sl-b{padding:18px 0 4px}",
-    ".ar-sl{position:relative;border-radius:22px;overflow:hidden;background:#1c1f23}",
-    ".ar-sl-yol{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}",
-    ".ar-sl-yol::-webkit-scrollbar{display:none}",
-    ".ar-sl-s{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);color:#fff}",
-    ".ar-sl-yazi{padding:40px 44px 76px;display:flex;flex-direction:column;justify-content:center;background:#1c1f23;min-height:0}",
-    ".ar-sl .ar-sl-yazi small{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffb27a;margin-bottom:14px;display:block}",
-    ".ar-sl .ar-sl-yazi h2{color:#fff;font-size:clamp(26px,3vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}",
-    ".ar-sl .ar-sl-yazi p{margin:0 0 24px;color:#c9ced4;font-size:16px;line-height:1.55;max-width:470px}",
-    ".ar-sl-d{display:flex;flex-wrap:wrap;gap:10px}",
-    ".ar-sl-d a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:10px;font-weight:800;font-size:15px;text-decoration:none!important}",
-    ".ar-sl-d a.ar-b1{background:#e2701f;color:#fff!important}.ar-sl-d a.ar-b1:hover{background:#c85d12}",
-    ".ar-sl-d a.ar-b2{border:2px solid rgba(255,255,255,.55);color:#fff!important}.ar-sl-d a.ar-b2:hover{border-color:#fff}",
-    ".ar-sl-gor{position:relative;aspect-ratio:1500/960;background:#e9e9e9}",
-    ".ar-sl-gor img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}",
-    ".ar-sl-kont{position:absolute;left:44px;bottom:26px;display:flex;align-items:center;gap:8px;z-index:2}",
-    ".ar-sl-nok{display:flex;gap:8px;margin-right:10px}",
-    ".ar-sl-n{width:9px;height:9px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.35);cursor:pointer;transition:width .25s,background .25s}",
-    ".ar-sl-n.ar-ak{width:28px;background:#e2701f}",
-    ".ar-sl-o{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}",
-    ".ar-sl-o:hover{background:#fff;color:#1c1f23}",
-    "@media (max-width:760px){.ar-sl-b{padding-top:10px}.ar-sl{border-radius:16px}.ar-sl-s{grid-template-columns:minmax(0,1fr)}.ar-sl-gor{order:-1}",
-    ".ar-sl-yazi{padding:22px 20px 14px}.ar-sl .ar-sl-yazi h2{font-size:25px}.ar-sl .ar-sl-yazi p{font-size:15px;margin-bottom:18px}",
-    ".ar-sl-d a{flex:1 1 auto}.ar-sl-kont{position:static;padding:6px 20px 18px;background:#1c1f23;justify-content:space-between}.ar-sl-nok{margin-right:0}.ar-sl-o{width:38px;height:38px}}",
-    /* ekstra kutular */
-    ".ar-bk.ar-yan{grid-column:span 6;aspect-ratio:16/8;display:grid;grid-template-columns:1fr 1fr;background:var(--z)}",
-    ".ar-bk.ar-yan:after{display:none}",
-    ".ar-bk.ar-yan img{position:relative;inset:auto;order:2;z-index:0;width:100%;height:100%}",
-    ".ar-bk.ar-yan .ar-yazi{position:static;order:1;padding:22px;display:flex;flex-direction:column;justify-content:center}",
-    ".ar-bk.ar-yan small{color:var(--t)}.ar-bk.ar-yan b{color:var(--k);font-size:clamp(22px,2.2vw,30px)}",
-    ".ar-bk.ar-yan span.ar-acik{display:block;color:var(--g);font-size:14px;margin-top:6px;line-height:1.4}",
-    ".ar-bk.ar-yan i.ar-git{background:var(--k);color:#fff;align-self:flex-start}",
-    "@media (max-width:1024px){.ar-bk.ar-yan{grid-column:span 6}}",
-    "@media (max-width:600px){.ar-bk:last-child:nth-child(odd){grid-column:span 2;aspect-ratio:4/3}.ar-bk:last-child:nth-child(odd) img{object-position:center 60%}.ar-bk.ar-yan{grid-column:span 2;aspect-ratio:16/9}.ar-bk.ar-yan .ar-yazi{padding:14px}.ar-bk.ar-yan b{font-size:18px}.ar-bk.ar-yan span.ar-acik{display:none}}",
-    /* instagram yatay şerit */
-    ".ar-ig-ser{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(340px,86%);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;align-items:start}",
-    ".ar-ig-k{scroll-snap-align:start;height:690px;border:1px solid #e3e0dc;border-radius:14px;overflow:hidden;background:#fff}",
-    ".ar-ig-k iframe{display:block;width:100%;height:100%;border:0}",
     ".ar-insta{overflow:hidden;position:relative;clear:both}",
-    "@media (max-width:600px){.ar-ig-k{height:640px}}"
+    ".ar-ig-ser{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(340px,86%);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;align-items:start}",
+    ".ar-ig-k{scroll-snap-align:start;height:690px;border:1px solid var(--ci);overflow:hidden;background:#fff}",
+    ".ar-ig-k iframe{display:block;width:100%;height:100%;border:0}",
+    ".ar-ig-kart{display:flex;align-items:center;gap:16px;padding:20px 22px;color:#fff!important;background:linear-gradient(90deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}",
+    ".ar-ig-kart .ar-ig-logo{width:52px;height:52px;flex:none;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}.ar-ig-kart .ar-ig-logo svg{width:30px;height:30px}",
+    ".ar-ig-kart b{display:block;font-size:18px}.ar-ig-kart span{font-size:14px;line-height:1.4}.ar-ig-kart i{margin-left:auto;font-style:normal;font-weight:800;background:#fff;color:#c13584;padding:10px 18px;white-space:nowrap}",
+    /* güven çubuğu */
+    ".ar-ana-b.ar-alt{padding:clamp(28px,4vw,52px) 0}",
+    ".ar-alt>.ar-ana-ic>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:1px solid var(--ci);padding-top:24px}",
+    ".ar-m{font-size:14px;line-height:1.45;color:var(--gr)}.ar-m b{display:block;color:var(--an);font-size:16px;margin-bottom:3px}.ar-m a{color:var(--an)!important;font-weight:700;text-decoration:underline!important}",
+    /* tablet ve mobil */
+    "@media (max-width:1100px){.ar-kat-g{grid-template-columns:repeat(4,minmax(0,1fr))}.ar-ger{grid-auto-columns:minmax(190px,30%)}}",
+    "@media (max-width:860px){.ar-3d-k{grid-template-columns:minmax(0,1fr)}.ar-sur{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-alt>.ar-ana-ic>div{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    "@media (max-width:760px){",
+    ".ar-hero-k{grid-template-columns:minmax(0,1fr)}.ar-hero-g{order:-1;min-height:0;aspect-ratio:16/10}",
+    ".ar-hero-t{padding:22px 18px 26px}.ar-hero p{max-width:none}",
+    ".ar-hero-b .ar-btn{flex:1 1 100%}",
+    ".ar-kat-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.ar-kat-g .ar-kt:nth-child(n+9){display:none}.ar-kat-g.ar-hepsi .ar-kt:nth-child(n+9){display:block}.ar-kat-d{display:flex}",
+    ".ar-sk-s{grid-template-columns:minmax(0,1fr)}.ar-sk-s .ar-sk-g{order:-1}.ar-ay{padding:20px 18px 22px}",
+    ".ar-mg-alt{grid-template-columns:minmax(0,1fr)}.ar-mg-b img{aspect-ratio:3/2}",
+    ".ar-ger{grid-auto-columns:minmax(150px,46%)}",
+    ".ar-ig-k{height:640px}.ar-bas{align-items:flex-start;flex-direction:column;gap:2px}",
+    ".ar-ig-kart{display:grid;grid-template-columns:52px 1fr;gap:10px 14px;padding:18px}.ar-ig-kart i{grid-column:2;justify-self:start;margin:0}",
+    "}"
   ].join("");
 
   function anaBolumler() {
-    // kategori kutuları: [görsel, üst yazı, başlık, açıklama, bağlantı, sınıf]
-    var vitrin = [
-      ["t:5-katli-celik-raf-sistemi-arsiv-ve-dep-f-f7e9.jpg", "Depo ve arşiv", "Çelik Raf Sistemleri", "", "/celik-raf-sistemleri", ""],
-      ["v:vtr011", "Mağaza", "Özel Raf Sistemleri", "", "/ozel-raf-sistemleri", ""],
-      ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Konfeksiyon", "Tekerlekli Askılıklar", "", "/tekerlekli-esek-askiliklar", ""],
-      ["t:konik-baston-duz-krom-konik-dikmeye-ge-bec3b-.jpg", "Aksesuar", "Kanca ve Bastonlar", "", "/metal-raf-aksesuarlari", ""],
-      ["v:vtr001", "Teşhir", "Özel Standlar", "", "/ozel-standlar", "ar-genis"],
-      ["t:havuz-sepet-tekerlekli-tel-sepet-magaz-9c0c-0.png", "Teşhir ve satış", "Tel Sepetler ve Panolar", "", "/tel-sepetler-ve-panolar", "ar-genis"],
-      ["a:elbise-askisi.jpg", "Konfeksiyon", "Elbise Askıları", "", "/elbise-askilari", "ar-genis"]
-    ];
-    // ana slider
-    var slaytlar = [
-      { g: "market.jpg", u: "Market ve bakkal", b: "Market ve Bakkal Raf Sistemleri", y: "Duvar tipi ve orta gondol market rafları. Reyonunuzun ölçüsüne göre üretiyoruz.", l: "", d: "Teklif alın" },
-      { g: "market-gondol.jpg", u: "Market ve bakkal", b: "Market Gondol Raf Modelleri", y: "Pano, ayarlı raf ve sepet aparatlı gondol modelleri. Renk ve ölçüyü siz belirleyin.", l: "", d: "Teklif alın" },
-      { g: "depo.jpg", u: "Depo ve arşiv", b: "Depo ve Arşiv Raf Sistemleri", y: "Cıvatasız çelik raflar; tek ünite veya bitişik sistem, 4 ile 7 kat seçenekleriyle.", l: "/celik-raf-sistemleri", d: "Çelik rafları incele", l2: "", d2: "Teklif alın" },
-      { g: "depo-2.jpg", u: "Depo, arşiv ve kiler", b: "Depo ve Kiler Raf Çözümleri", y: "Koli, kasa ve arşiv kutuları için çelik ve ahşap tablalı raflar. Alanınızın ölçüsüne göre üretilir.", l: "/celik-raf-sistemleri", d: "Çelik rafları incele", l2: "", d2: "Teklif alın" },
-      { g: "magaza.jpg", u: "Mağaza ve butik", b: "Mağaza Raf Sistemleri", y: "Duvara monte konik dikme, AB1, UB1 ve baston sistemleriyle ayarlanabilir raf ve askı çözümleri.", l: "/metal-raf-aksesuarlari", d: "Sistemleri incele", l2: "/ozel-raf-sistemleri", d2: "Özel raf sistemleri" },
-      { g: "magaza-2.jpg", u: "Giyim mağazası", b: "Giyim Mağazası Raf ve Askı Sistemleri", y: "Duvar askıları, cam raflı üniteler, tekerlekli askılıklar ve teşhir masaları.", l: "/tekerlekli-esek-askiliklar", d: "Askılıkları incele", l2: "", d2: "Teklif alın" },
-      { g: "magaza-3.jpg", u: "Butik ve konsept mağaza", b: "Butik ve Konsept Mağaza Çözümleri", y: "Boru, ahşap ve metal birleşimli özel raf sistemleri; mağaza konseptinize göre hazırlanır.", l: "/ozel-raf-sistemleri", d: "Özel raf sistemleri", l2: "", d2: "Teklif alın" },
-      { g: "hirdavat.jpg", u: "Hırdavat ve atölye", b: "Hırdavat ve Takım Tezgah Panoları", y: "Delikli pano ve kancalı reyon sistemleri. Beyaz ve antrasit renk seçenekleri.", l: "", d: "Teklif alın" },
-      { g: "hafif-rack.jpg", u: "Depo ve ağır yük", b: "Hafif Rack Raf Sistemleri", y: "Koli ve kasa istifi için ayarlanabilir raf aralıklı, yüksek taşıma kapasiteli rack sistemleri.", l: "", d: "Teklif alın" },
-      { g: "3d-tasarim.jpg", u: "3D çizim ve dekorasyon", b: "3D Tasarım ve Mağaza Dekorasyonu", y: "Mağazanızı kurmadan önce 3 boyutlu çizimle görün. Raf dizilimi, renkler ve yerleşim planı birlikte hazırlanır.", l: "", d: "3D çizim talep edin", l2: "/seckin-urunler", d2: "Projelerimiz" },
-      { g: "ozel-uretim.jpg", u: "Projenize özel", b: "Mağazanıza Özel Üretim", y: "Ölçü, renk ve kaplama sizden; tasarım ve üretim bizden. Ürettiğimiz projelerden örnekler.", l: "/seckin-urunler", d: "Projeleri incele", l2: "", d2: "Teklif alın" }
-    ];
+    function wa(m) { return "https://wa.me/" + AYAR.whatsapp + "?text=" + encodeURIComponent(m); }
+    function bolum(sinif, ic, etiket) {
+      var s = document.createElement("section"); s.className = "ar-ana-b " + sinif;
+      if (etiket) s.setAttribute("aria-label", etiket);
+      s.innerHTML = '<div class="ar-ana-ic">' + ic + "</div>"; return s;
+    }
+    function ustBas(baslik, aciklama, link, ad) {
+      return '<div class="ar-bas"><div><h2>' + baslik + "</h2>" + (aciklama ? "<p>" + aciklama + "</p>" : "") + "</div>" +
+        (link ? '<a class="ar-tumu" href="' + link + '">' + (ad || "Tümünü gör") + " " + OK + "</a>" : "") + "</div>";
+    }
+    var OK_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    var G = KAYNAK + "anasayfa-gorseller/";
+
+    // hızlı gezinme (gerçek kategori adresleri)
+    var hizli = bolum("ar-hizli", '<nav aria-label="Hızlı gezinme">' + [
+      ["Ürünler", "#kategoriler"], ["Askılıklar", "/tekerlekli-esek-askiliklar"], ["Raflar", "/celik-raf-sistemleri"],
+      ["Panolar", "/tel-sepetler-ve-panolar"], ["Aksesuarlar", "/metal-raf-aksesuarlari"], ["Mağaza sistemleri", "#magaza-sistemleri"], ["3D tasarım", "#3d-tasarim"]
+    ].map(function (x) { return '<a href="' + x[1] + '">' + x[0] + "</a>"; }).join("") + "</nav>");
+
+    // ana banner
+    var hero = bolum("ar-hero",
+      '<div class="ar-hero-k"><div class="ar-hero-t"><h1>Mekânınıza değer katan sistemler.</h1>' +
+      "<p>Mağaza ekipmanları, raf sistemleri ve mekânınıza özel çözümler.</p>" +
+      '<div class="ar-hero-b"><a class="ar-btn" href="#kategoriler">Ürünleri keşfet</a>' +
+      '<a class="ar-btn" target="_blank" rel="noopener" href="' + wa("Merhaba, projemi planlamak istiyorum.") + '">Projenizi planlayalım</a></div></div>' +
+      '<div class="ar-hero-g"><img fetchpriority="high" decoding="async" width="1800" height="1125" alt="Acar Raf 3D mağaza tasarımı" src="' + G + '3d-1.jpg"></div></div>', "Ana banner");
+
+    // kategoriler: [görsel, başlık, bağlantı]
     var kat = [
-      ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Tekerlekli Askılıklar", "/tekerlekli-esek-askiliklar", ""],
-      ["v:vtr002", "Özel Standlar", "/ozel-standlar", ""],
-      ["t:5-katli-celik-raf-sistemi-arsiv-ve-dep-f-f7e9.jpg", "Çelik Raflar", "/celik-raf-sistemleri", ""],
-      ["v:vtr018", "Özel Raf Sistemleri", "/ozel-raf-sistemleri", ""],
-      ["t:konik-baston-duz-krom-konik-dikmeye-ge-bec3b-.jpg", "Metal Raf Aksesuarları", "/metal-raf-aksesuarlari", ""],
-      ["t:3lu-set-pleksi-cok-amacli-organizer-du-66-3f5.png", "Plastik Raf Aksesuarları", "/plastik-raf-aksesuarlari", ""],
-      ["t:terzi-mankeni-sungerli-prova-mankeni-s-ff-4b9.jpg", "Terzi Mankenleri", "/terzi-mankenleri", ""],
-      ["v:vtr014", "Plastik Mankenler", "/plastik-mankenler", ""]
+      ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Askılıklar", "/tekerlekli-esek-askiliklar"],
+      ["a:elbise-askisi.jpg", "Elbise askıları", "/elbise-askilari"],
+      ["t:5-katli-celik-raf-sistemi-arsiv-ve-dep-f-f7e9.jpg", "Depo rafları", "/celik-raf-sistemleri"],
+      ["v:vtr011", "Özel raf sistemleri", "/ozel-raf-sistemleri"],
+      ["t:tel-raf-ayakli-tel-pano-metal-stand-095d-6.jpg", "Pano sistemleri", "/tel-sepetler-ve-panolar"],
+      ["t:havuz-sepet-tekerlekli-tel-sepet-magaz-9c0c-0.png", "Tel sepetler", "/tel-sepetler-ve-panolar"],
+      ["v:vtr001", "Teşhir üniteleri", "/ozel-standlar"],
+      ["t:konik-baston-duz-krom-konik-dikmeye-ge-bec3b-.jpg", "Aksesuarlar", "/metal-raf-aksesuarlari"],
+      ["t:3lu-set-pleksi-cok-amacli-organizer-du-66-3f5.png", "Plastik aksesuarlar", "/plastik-raf-aksesuarlari"],
+      ["t:terzi-mankeni-sungerli-prova-mankeni-s-ff-4b9.jpg", "Terzi mankenleri", "/terzi-mankenleri"],
+      ["v:vtr014", "Plastik mankenler", "/plastik-mankenler"],
+      ["v:vtr016", "Seçkin ürünler", "/seckin-urunler"]
     ];
+    var kategori = bolum("ar-kat", '<div id="kategoriler" style="scroll-margin-top:90px">' + ustBas("Kategorileri keşfedin", "", "") +
+      '<div class="ar-kat-g">' + kat.map(function (x) {
+        return '<a class="ar-kt" href="' + x[2] + '"><span class="ar-kr">' + resim(x[0], 480, x[1]) + "</span><b>" + x[1] + "</b></a>";
+      }).join("") + '</div><button type="button" class="ar-btn ar-ince ar-kat-d">Tüm kategorileri göster</button></div>', "Ürün kategorileri");
+
+    var secBas = bolum("ar-blokbas", ustBas("Seçkin ürünler", "En çok tercih edilen ürünlerimiz", "/seckin-urunler"), "Seçkin ürünler");
+
+    // 3D tasarım stüdyosu
+    var d3 = ["3d-1.jpg", "3d-2.jpg", "3d-3.jpg"];
+    var studyo = bolum("ar-3d",
+      '<div id="3d-tasarim" style="scroll-margin-top:90px" class="ar-3d-k ar-slk"><div class="ar-3d-gor"><div class="ar-sl-yol" role="region" aria-label="3D tasarım örnekleri">' +
+      d3.map(function (x, i) { return '<div class="ar-3d-s"><img ' + (i ? 'loading="lazy" ' : "") + 'decoding="async" width="1800" height="1125" alt="Acar Raf 3D tasarım örneği ' + (i + 1) + '" src="' + G + x + '"></div>'; }).join("") + "</div></div>" +
+      '<div class="ar-3d-t"><small>3D tasarım stüdyosu</small><h2>Mağazanızı açılmadan önce görün.</h2><p>Mekânınıza özel 3D tasarım ve projelendirme.</p>' +
+      '<a class="ar-btn" target="_blank" rel="noopener" href="' + wa("Merhaba, mağazam için 3D tasarım ve proje talebi oluşturmak istiyorum.") + '">Proje talebi oluştur</a>' +
+      '<div class="ar-kon"><span class="ar-sayac" aria-live="polite">01 / 03</span>' +
+      '<button type="button" class="ar-ok-d ar-geri ar-sl-geri" aria-label="Önceki görsel">' + OK_D + '</button><button type="button" class="ar-ok-d ar-sl-ileri" aria-label="Sonraki görsel">' + OK_D + "</button></div></div></div>", "3D tasarım stüdyosu");
+
+    // mağaza sistemleri
+    var magaza = bolum("ar-mg",
+      '<div id="magaza-sistemleri" style="scroll-margin-top:90px"><a class="ar-mg-b" href="/ozel-raf-sistemleri"><img loading="lazy" decoding="async" width="1800" height="1200" alt="Mağaza teşhir sistemleri" src="' + G + 'magaza-ana.jpg"></a>' +
+      '<div class="ar-mg-ad"><h2>Mağaza teşhir sistemleri</h2><a class="ar-tumu" href="/ozel-raf-sistemleri">İncele ' + OK + "</a></div>" +
+      '<div class="ar-mg-alt"><a class="ar-mg-k" href="/ozel-raf-sistemleri"><span class="ar-kr"><img loading="lazy" decoding="async" width="1400" height="933" alt="Duvar sistemleri" src="' + G + 'magaza-duvar.jpg"></span><b>Duvar sistemleri</b></a>' +
+      '<a class="ar-mg-k" href="/tekerlekli-esek-askiliklar"><span class="ar-kr"><img loading="lazy" decoding="async" width="1400" height="934" alt="Askı sistemleri" src="' + G + 'magaza-aski.jpg"></span><b>Askı sistemleri</b></a></div></div>', "Mağaza sistemleri");
+
+    // sektör çözümleri
+    var slaytlar = [
+      { g: "market.jpg", b: "Market ve Bakkal Raf Sistemleri", y: "Duvar tipi ve orta gondol market rafları. Reyonunuzun ölçüsüne göre üretiyoruz.", l: "", d: "Teklif alın" },
+      { g: "market-gondol.jpg", b: "Market Gondol Raf Modelleri", y: "Pano, ayarlı raf ve sepet aparatlı gondol modelleri. Renk ve ölçüyü siz belirleyin.", l: "", d: "Teklif alın" },
+      { g: "depo.jpg", b: "Depo ve Arşiv Raf Sistemleri", y: "Cıvatasız çelik raflar; tek ünite veya bitişik sistem, 4 ile 7 kat seçenekleriyle.", l: "/celik-raf-sistemleri", d: "Çelik rafları incele" },
+      { g: "hirdavat.jpg", b: "Hırdavat ve Takım Tezgah Panoları", y: "Delikli pano ve kancalı reyon sistemleri. Beyaz ve antrasit renk seçenekleri.", l: "", d: "Teklif alın" },
+      { g: "hafif-rack.jpg", b: "Hafif Rack Raf Sistemleri", y: "Koli ve kasa istifi için ayarlanabilir raf aralıklı, yüksek taşıma kapasiteli rack sistemleri.", l: "", d: "Teklif alın" }
+    ];
+    var sektor = bolum("ar-sk ar-slk",
+      ustBas("Sektöre özel çözümler", "Market, depo, hırdavat ve hafif rack sistemleri", "") +
+      '<div class="ar-sl-yol" role="region" aria-label="Sektöre özel çözümler">' + slaytlar.map(function (x, i) {
+        var h = x.l || wa("Merhaba, " + x.b + " için teklif almak istiyorum.");
+        return '<div class="ar-sk-s"><div class="ar-ay"><h3>' + x.b + "</h3><p>" + x.y + '</p><div class="ar-hero-b"><a class="ar-btn" ' + (x.l ? "" : 'target="_blank" rel="noopener" ') + 'href="' + h + '">' + x.d + "</a></div></div>" +
+          '<div class="ar-sk-g"><img ' + (i ? 'loading="lazy" ' : "") + 'decoding="async" width="1500" height="960" alt="' + x.b + '" src="' + G + x.g + '"></div></div>';
+      }).join("") + "</div>" +
+      '<div class="ar-sk-k"><span class="ar-sayac" aria-live="polite">01 / 05</span><button type="button" class="ar-ok-d ar-geri ar-sl-geri" aria-label="Önceki">' + OK_D + '</button><button type="button" class="ar-ok-d ar-sl-ileri" aria-label="Sonraki">' + OK_D + "</button></div>", "Sektöre özel çözümler");
+
+    // hizmet süreci
+    var surec = bolum("ar-surec", ustBas("Hizmet sürecimiz", "Keşif ve ölçüden teslimat ve montaja", "") +
+      '<ol class="ar-sur">' + [["01", "Keşif ve ölçü"], ["02", "3D tasarım"], ["03", "Üretim"], ["04", "Teslimat ve montaj"]].map(function (x) {
+        return "<li><span>" + x[0] + "</span><b>" + x[1] + "</b></li>";
+      }).join("") + "</ol>", "Hizmet süreci");
+
+    // projeler
     var galeri = [
       ["vtr011", "Oval butik askılık ve aynalı duvar"], ["vtr001", "Tel raflı çift taraflı askılık"],
       ["vtr016", "Lazer kesim dekoratif raf"], ["vtr023", "Askılı ve çekmeceli mağaza dolabı"],
@@ -319,82 +360,52 @@
       ["vtr025", "Kasa ve karşılama bankosu"], ["vtr017", "Ayakkabı ve çanta teşhir"],
       ["vtr004", "Podyumlu T-bar askılık"], ["vtr024", "Aksesuar ve bijuteri standı"]
     ];
-    function bolum(sinif, ic) { var s = document.createElement("section"); s.className = "ar-ana-b " + sinif; s.innerHTML = '<div class="ar-ana-ic">' + ic + "</div>"; return s; }
-
-    function waLink(konu) { return "https://wa.me/" + AYAR.whatsapp + "?text=" + encodeURIComponent("Merhaba, " + konu + " için bilgi ve fiyat teklifi almak istiyorum."); }
-    function dugme(sinif, ad, link, konu) {
-      return link ? '<a class="' + sinif + '" href="' + link + '">' + ad + "</a>" :
-        '<a class="' + sinif + '" target="_blank" rel="noopener" href="' + waLink(konu) + '">' + ad + "</a>";
-    }
-    var sl = bolum("ar-sl-b", '<h1 class="ar-gizli">Raf Sistemleri ve Mağaza Ekipmanları</h1><div class="ar-sl" role="region" aria-roledescription="carousel" aria-label="Raf sistemleri"><div class="ar-sl-yol">' +
-      slaytlar.map(function (x, i) {
-        return '<div class="ar-sl-s"><div class="ar-sl-yazi"><small>' + x.u + "</small><h2>" + x.b + "</h2><p>" + x.y + '</p><div class="ar-sl-d">' +
-          dugme("ar-b1", x.d, x.l, x.b) + (x.d2 ? dugme("ar-b2", x.d2, x.l2, x.b) : "") + '</div></div><div class="ar-sl-gor"><img ' + (i ? 'loading="lazy" ' : "") + 'decoding="async" width="1500" height="960" alt="' + x.b + '" src="' + KAYNAK + "anasayfa-gorseller/" + x.g + '"></div></div>';
-      }).join("") + '</div><div class="ar-sl-kont"><div class="ar-sl-nok">' +
-      slaytlar.map(function (x, i) { return '<button type="button" class="ar-sl-n' + (i ? "" : " ar-ak") + '" aria-label="' + (i + 1) + '. slayt"></button>'; }).join("") +
-      '</div><button type="button" class="ar-sl-o ar-sl-geri" aria-label="Önceki">&#8249;</button><button type="button" class="ar-sl-o ar-sl-ileri" aria-label="Sonraki">&#8250;</button></div></div>');
-
-    var vit = bolum("ar-vit", '<div class="ar-bento">' + vitrin.map(function (x) {
-      return '<a class="ar-bk ' + x[5] + '" href="' + x[4] + '">' + resim(x[0], 700, x[2]) +
-        '<div class="ar-yazi"><small>' + x[1] + "</small><b>" + x[2] + '</b><span class="ar-acik">' + x[3] + '</span><i class="ar-git">İncele ' + OK + "</i></div></a>";
-    }).join("") + "</div>");
-
-    var ks = bolum("ar-ks", '<div class="ar-kser">' + kat.map(function (x) {
-      return '<a class="ar-kk ' + x[3] + '" href="' + x[2] + '"><span class="ar-y">' + resim(x[0], 300, x[1]) + "</span>" + x[1] + "</a>";
-    }).join("") + "</div>");
-
-    var gal = bolum("ar-gal",
-      '<div class="ar-bas"><div><h2>Mağazanıza özel üretim</h2><p>Ölçü, renk ve kaplama sizden; üretim bizden.</p></div>' +
-      '<a class="ar-tumu" href="/seckin-urunler">Tümünü gör ' + OK + "</a></div>" +
-      '<div class="ar-seritler">' + galeri.map(function (x) {
-        return '<a class="ar-gk" href="/seckin-urunler">' + resim("v:" + x[0], 440, x[1]) + "<span>" + x[1] + "<em>Teklif alın</em></span></a>";
-      }).join("") + "</div>");
+    var proje = bolum("ar-proje", ustBas("Tamamlanan projeler", "Mağazalar için ürettiğimiz özel sistemlerden örnekler", "/projeler", "Projeleri keşfet") +
+      '<div class="ar-ger">' + galeri.map(function (x) {
+        return '<a class="ar-gk" href="/seckin-urunler"><span class="ar-kr">' + resim("v:" + x[0], 440, x[1]) + "</span><b>" + x[1] + "</b></a>";
+      }).join("") + "</div>", "Projeler");
 
     var instaAdres = "https://www.instagram.com/" + AYAR.instagram + "/";
     var insta = bolum("ar-insta",
-      '<div class="ar-bas"><div><h2>Kurduğumuz mağazalar</h2><p>Tamamladığımız projelerin fotoğraf ve videoları Instagram hesabımızda.</p></div>' +
-      '<a class="ar-tumu" target="_blank" rel="noopener" href="' + instaAdres + '">@' + AYAR.instagram + " " + OK + "</a></div>" +
+      ustBas("Kurduğumuz mağazalar", "Tamamladığımız projelerin fotoğraf ve videoları Instagram hesabımızda.", instaAdres, "@" + AYAR.instagram).replace('class="ar-tumu"', 'class="ar-tumu" target="_blank" rel="noopener"') +
       (INSTA_GONDERILER.length ?
         '<div class="ar-ig-ser">' + INSTA_GONDERILER.map(function (u, i) {
           return '<div class="ar-ig-k"><iframe loading="lazy" title="Instagram gönderisi ' + (i + 1) + '" src="' + u + 'embed/" scrolling="no" allowtransparency="true" allowfullscreen="true" frameborder="0"></iframe></div>';
         }).join("") + "</div>" :
-        '<a class="ar-ig-kart" target="_blank" rel="noopener" href="' + instaAdres + '"><span class="ar-ig-logo">' + IG_SVG + "</span><span><b>@" + AYAR.instagram + "</b>Mağaza kurulumlarımızı ve yeni projelerimizi izleyin</span><i>Takip et</i></a>"));
-    var wa = "https://wa.me/" + AYAR.whatsapp + "?text=" + encodeURIComponent("Merhaba, ürünleriniz hakkında bilgi almak istiyorum.");
+        '<a class="ar-ig-kart" target="_blank" rel="noopener" href="' + instaAdres + '"><span class="ar-ig-logo">' + IG_SVG + "</span><span><b>@" + AYAR.instagram + "</b>Mağaza kurulumlarımızı ve yeni projelerimizi izleyin</span><i>Takip et</i></a>"), "Instagram");
+
     var alt = bolum("ar-alt", "<div>" +
       '<div class="ar-m"><b>Üreticiden doğrudan</b>Aracısız, üretici fiyatı</div>' +
       '<div class="ar-m"><b>Türkiye geneli gönderim</b>Güvenli paketleme</div>' +
       '<div class="ar-m"><b>Toptan ve proje siparişi</b>Size özel fiyat teklifi</div>' +
-      '<div class="ar-m"><b>Bize ulaşın</b><a target="_blank" rel="noopener" href="' + wa + '">WhatsApp</a> · <a href="tel:' + AYAR.telefonLink + '">' + AYAR.telefon + "</a></div>" +
+      '<div class="ar-m"><b>Bize ulaşın</b><a target="_blank" rel="noopener" href="' + wa("Merhaba, ürünleriniz hakkında bilgi almak istiyorum.") + '">WhatsApp</a> · <a href="tel:' + AYAR.telefonLink + '">' + AYAR.telefon + "</a></div>" +
       "</div>");
 
-    function baslik(metin, aciklama, link) {
-      return bolum("ar-blokbas", '<div class="ar-bas" style="margin:0"><div><h2>' + metin + "</h2>" + (aciklama ? "<p>" + aciklama + "</p>" : "") + "</div>" +
-        (link ? '<a class="ar-tumu" href="' + link + '">Tümünü gör ' + OK + "</a>" : "") + "</div>");
-    }
-    return { sl: sl, vit: vit, ks: ks, gal: gal, insta: insta, alt: alt, baslik: baslik };
+    function baslik(metin, aciklama, link) { return bolum("ar-blokbas", ustBas(metin, aciklama, link), metin); }
+    return { hizli: hizli, hero: hero, kat: kategori, secBas: secBas, studyo: studyo, magaza: magaza, sektor: sektor, surec: surec, proje: proje, insta: insta, alt: alt, baslik: baslik };
   }
 
-  function sliderKur(kok) {
-    var yol = kok.querySelector(".ar-sl-yol"), n = yol.children.length, nok = kok.querySelectorAll(".ar-sl-n");
-    var idx = 0, zaman = null, durdu = false;
-    function isaretle(i) { for (var k = 0; k < nok.length; k++) nok[k].classList.toggle("ar-ak", k === i); }
+  // kaydırıcı: oklar, noktalar, sayaç, klavye. ayar.otomatik yalnızca isteğe bağlı
+  function sliderKur(kok, ayar) {
+    ayar = ayar || {};
+    var yol = kok.querySelector(".ar-sl-yol"), n = yol.children.length, say = kok.querySelector(".ar-sayac");
+    var idx = 0, zaman = null;
+    function iki(k) { return (k < 10 ? "0" : "") + k; }
+    function isaretle(i) { if (say) say.textContent = iki(i + 1) + " / " + iki(n); }
     function git(i) { i = (i + n) % n; yol.scrollTo({ left: i * yol.clientWidth, behavior: "smooth" }); }
     yol.addEventListener("scroll", function () {
       var i = Math.round(yol.scrollLeft / Math.max(1, yol.clientWidth));
       if (i !== idx) { idx = i; isaretle(i); }
     }, { passive: true });
-    nok.forEach(function (b, i) { b.addEventListener("click", function () { dur(); git(i); }); });
-    kok.querySelector(".ar-sl-geri").addEventListener("click", function () { dur(); git(idx - 1); });
-    kok.querySelector(".ar-sl-ileri").addEventListener("click", function () { dur(); git(idx + 1); });
-    function baslat() { if (zaman || durdu) return; zaman = setInterval(function () { if (document.visibilityState !== "hidden") git(idx + 1); }, 6500); }
-    function dur() { clearInterval(zaman); zaman = null; }
-    var azalt = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    kok.addEventListener("mouseenter", dur);
-    kok.addEventListener("mouseleave", function () { if (!azalt) baslat(); });
-    kok.addEventListener("touchstart", function () { durdu = true; dur(); }, { passive: true });
-    kok.addEventListener("focusin", dur);
+    var g = kok.querySelector(".ar-sl-geri"), il = kok.querySelector(".ar-sl-ileri");
+    if (g) g.addEventListener("click", function () { git(idx - 1); });
+    if (il) il.addEventListener("click", function () { git(idx + 1); });
+    yol.setAttribute("tabindex", "0");
+    yol.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); git(idx - 1); } else if (e.key === "ArrowRight") { e.preventDefault(); git(idx + 1); }
+    });
     window.addEventListener("resize", function () { yol.scrollLeft = idx * yol.clientWidth; });
-    if (!azalt) baslat();
+    isaretle(0);
   }
   var anaKuruldu = false;
   function anaSayfa() {
@@ -405,14 +416,28 @@
     var s = document.createElement("style");
     s.textContent = ANA_CSS;
     document.head.appendChild(s);
+    if (!document.getElementById("ar-lato")) {
+      var f = document.createElement("link"); f.id = "ar-lato"; f.rel = "stylesheet";
+      f.href = "https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap";
+      document.head.appendChild(f);
+    }
     document.body.classList.add("ar-ana");
     var B = anaBolumler();
-    kap.insertBefore(B.ks, kap.firstChild);
-    kap.insertBefore(B.vit, B.ks);
-    kap.insertBefore(B.sl, B.vit);
-    sliderKur(B.sl);
+    // üst bölümler
+    [B.kat, B.hero, B.hizli].forEach(function (b) { kap.insertBefore(b, kap.firstChild); });
+    var kd = B.kat.querySelector(".ar-kat-d"), kg = B.kat.querySelector(".ar-kat-g");
+    if (kd) kd.addEventListener("click", function () { kg.classList.add("ar-hepsi"); kd.style.display = "none"; });
+    [B.studyo, B.sektor].forEach(function (b) { sliderKur(b); });
+    // seçkin ürünler = Ticimax ürün kaydırıcısı (fiyat, stok ve sepet olayları Ticimax'ta kalır)
+    var u2 = document.getElementById("urunblok_2");
+    if (u2) u2.parentNode.insertBefore(B.secBas, u2);
+    var sira = [B.studyo, B.magaza, B.sektor, B.surec, B.proje, B.insta];
+    var ref = u2 || kap.lastChild;
+    sira.forEach(function (b) {
+      if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling); else kap.appendChild(b);
+      ref = b;
+    });
     var bloklar = [
-      ["urunblok_2", "Çok satanlar", "En çok tercih edilen ürünlerimiz", ""],
       ["urunblok_3", "Kancalar", "Tel pano, kanallı pano ve duvar kancaları", "/metal-raf-aksesuarlari"],
       ["urunblok_4", "Bastonlar", "Konik dikme, profil ve duvar tipi bastonlar", "/metal-raf-aksesuarlari"],
       ["urunblok_11", "Tüm ürünler", "", ""]
@@ -421,12 +446,6 @@
       var h = document.getElementById(b[0]);
       if (h) h.parentNode.insertBefore(B.baslik(b[1], b[2], b[3]), h);
     });
-    // özel üretim galerisi çok satanlardan sonra
-    var u3 = document.getElementById("urunblok_3");
-    if (u3) u3.parentNode.insertBefore(B.gal, u3.previousSibling); else kap.appendChild(B.gal);
-    // Instagram bölümü tüm ürünlerden önce
-    var u11 = document.getElementById("urunblok_11");
-    if (u11 && u11.previousSibling) u11.parentNode.insertBefore(B.insta, u11.previousSibling); else kap.insertBefore(B.insta, B.alt.parentNode ? B.alt : null);
     kap.appendChild(B.alt);
     // ürün kaydırıcılarında otomatik kaymayı durdur (müşteri kendi kaydırsın)
     function durdur() {
@@ -445,25 +464,25 @@
     ".ar-yuzen .ar-y-ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}",
     /* mobil menü düğmesi: simgenin altına "MENÜ" yazısı */
     "@media (max-width:991px){.mobile-menu-item .newMenuBtnClick a{display:inline-flex!important;flex-direction:column;align-items:center;line-height:1}",
-    ".mobile-menu-item .newMenuBtnClick a:after{content:'MENÜ';display:block;font-size:10px;font-weight:800;letter-spacing:.04em;margin-top:3px;color:#1c1f23;font-family:inherit}}",
+    ".mobile-menu-item .newMenuBtnClick a:after{content:'MENÜ';display:block;font-size:10px;font-weight:800;letter-spacing:.04em;margin-top:3px;color:#252A27;font-family:inherit}}",
     /* kendi kategori çekmecemiz */
     ".ar-cek-ort{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483000;opacity:0;pointer-events:none;transition:opacity .2s}",
-    ".ar-cek{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);background:#fff;z-index:2147483001;transform:translateX(-102%);transition:transform .25s;display:flex;flex-direction:column;font-family:inherit;color:#1c1f23;box-sizing:border-box}",
+    ".ar-cek{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);background:#fff;z-index:2147483001;transform:translateX(-102%);transition:transform .25s;display:flex;flex-direction:column;font-family:inherit;color:#252A27;box-sizing:border-box}",
     ".ar-cek *{box-sizing:border-box}",
     "body.ar-cek-acik .ar-cek{transform:none}body.ar-cek-acik .ar-cek-ort{opacity:1;pointer-events:auto}body.ar-cek-acik{overflow:hidden}",
     ".ar-cek-bas{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #eee}",
     ".ar-cek-bas b{font-size:19px;font-weight:800}",
-    ".ar-cek-kapat{width:40px;height:40px;border:0;background:#f3f1ee;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;color:#1c1f23}",
+    ".ar-cek-kapat{width:40px;height:40px;border:0;background:#EAE5DB;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;color:#252A27}",
     ".ar-cek-ic{flex:1;overflow-y:auto;padding:6px 0 16px}",
     ".ar-cek-grup{border-bottom:1px solid #f0ede9}",
-    ".ar-cek-ana{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:15px 18px;background:none;border:0;font:inherit;font-size:15px;font-weight:800;color:#1c1f23;text-align:left;cursor:pointer;text-decoration:none!important}",
-    ".ar-cek-ana em{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:#f3efe9;color:#e2701f;display:inline-flex;align-items:center;justify-content:center}",
+    ".ar-cek-ana{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:15px 18px;background:none;border:0;font:inherit;font-size:15px;font-weight:800;color:#252A27;text-align:left;cursor:pointer;text-decoration:none!important}",
+    ".ar-cek-ana em{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:#EAE5DB;color:#252A27;display:inline-flex;align-items:center;justify-content:center}",
     ".ar-cek-ana em:after{content:'';width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}",
     ".ar-cek-grup.ar-acik .ar-cek-ana em:after{transform:rotate(-135deg) translateY(-2px)}",
     ".ar-cek-alt{display:none;padding:0 18px 14px}",
     ".ar-cek-grup.ar-acik .ar-cek-alt{display:block}",
-    ".ar-cek-alt a{display:block;padding:11px 14px;margin-top:6px;border-radius:10px;background:#f6f3ef;color:#1c1f23!important;font-size:14.5px;font-weight:600;text-decoration:none!important}",
-    ".ar-cek-alt a.ar-tumu-k{background:none;border:1.5px solid #e2701f;color:#e2701f!important;font-weight:800}",
+    ".ar-cek-alt a{display:block;padding:11px 14px;margin-top:6px;border-radius:10px;background:#EAE5DB;color:#252A27!important;font-size:14.5px;font-weight:600;text-decoration:none!important}",
+    ".ar-cek-alt a.ar-tumu-k{background:none;border:1.5px solid #252A27;color:#252A27!important;font-weight:800}",
     ".ar-cek-alts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:14px 18px;border-top:1px solid #eee}",
     ".ar-cek-alts a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;color:#fff!important;font-size:12px;font-weight:800;text-decoration:none!important}",
     ".ar-cek-alts a svg{width:22px;height:22px}"
@@ -522,7 +541,7 @@
     cek.innerHTML = '<div class="ar-cek-bas"><b>Kategoriler</b><button type="button" class="ar-cek-kapat" aria-label="Kapat">×</button></div>' +
       '<div class="ar-cek-ic">' + gruplar.map(function (g) {
         if (!g[2].length) return '<div class="ar-cek-grup"><a class="ar-cek-ana" href="' + g[1] + '">' + bas(g[0]) + "</a></div>";
-        return '<div class="ar-cek-grup"><button type="button" class="ar-cek-ana">' + bas(g[0]) + "<em></em></button>" +
+        return '<div class="ar-cek-grup"><button type="button" class="ar-cek-ana" aria-expanded="false">' + bas(g[0]) + "<em></em></button>" +
           '<div class="ar-cek-alt">' + g[2].map(function (x) { return '<a href="' + x[1] + '">' + x[0] + "</a>"; }).join("") +
           '<a class="ar-tumu-k" href="' + g[1] + '">Tüm ' + g[0].toLocaleLowerCase("tr-TR") + " ürünleri</a></div></div>";
       }).join("") + "</div>" +
@@ -530,12 +549,14 @@
       '<a style="background:#25d366" target="_blank" rel="noopener" href="' + wa + '">' + WA_SVG + "WhatsApp</a>" +
       '<a style="background:#d6249f" target="_blank" rel="noopener" href="' + ig + '">' + IG_SVG + "Instagram</a></div>";
     document.body.appendChild(ort); document.body.appendChild(cek);
-    function kapat() { document.body.classList.remove("ar-cek-acik"); }
+    var sonOdak = null;
+    function kapat() { document.body.classList.remove("ar-cek-acik"); if (sonOdak && sonOdak.focus) { try { sonOdak.focus(); } catch (e) {} } }
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("ar-cek-acik")) kapat(); });
     ort.addEventListener("click", kapat);
     cek.querySelector(".ar-cek-kapat").addEventListener("click", kapat);
     cek.addEventListener("click", function (e) {
       var b = e.target.closest("button.ar-cek-ana");
-      if (b) b.parentNode.classList.toggle("ar-acik");
+      if (b) { var ac = b.parentNode.classList.toggle("ar-acik"); b.setAttribute("aria-expanded", ac ? "true" : "false"); }
     });
     // telefondaki üç çizgi düğmesi Ticimax menüsü yerine bu çekmeceyi açar
     document.addEventListener("click", function (e) {
@@ -543,7 +564,9 @@
       var d = e.target.closest && e.target.closest(".mobile-menu-item .newMenuBtnClick, .mobile-menu-item .newMenuBtnClick a");
       if (!d) return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      sonOdak = d;
       document.body.classList.add("ar-cek-acik");
+      setTimeout(function () { var k = cek.querySelector(".ar-cek-kapat"); if (k) k.focus(); }, 60);
     }, true);
   }
   function calis() { try { urunSayfasi(); kartlar(); } catch (e) {} try { anaSayfa(); } catch (e) {} try { ekler(); } catch (e) {} }

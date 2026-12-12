@@ -103,7 +103,8 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 - `ANA.acik = false` iken yalnızca önizleme: `www.acarraf.com/?yeni-anasayfa=1` (kapatma: `?yeni-anasayfa=0`). Onaydan sonra `ANA.acik = true` yapılır.
 - Görseller: Ticimax ürün resimleri (static.ticimax.cloud) ve `vitrin-gorseller/` (küçükler `kucuk/`).
 
-### Ana sayfa slider (anasayfa-gorseller/)
-- Slider görselleri 1500x960 birleşik resimlerdir (sol/sağ iki pano). Kaynak fotoğraflar kullanıcıdan gelmiştir; üzerlerindeki yazı ve logolar temizlenmiştir.
+### Ana sayfa (Acar Raf web tasarım rehberine göre, önizleme: ?yeni-anasayfa=1)
+- Sıra: hızlı gezinme, ana banner, kategoriler (12 kutu), Seçkin ürünler (Ticimax ürün kaydırıcısı, `urunblok_2`), 3D tasarım stüdyosu (3 çizim, tek tek), mağaza sistemleri, sektöre özel çözümler (5 kaydırmalı slayt), hizmet süreci, tamamlanan projeler, Instagram, diğer Ticimax ürün blokları, güven çubuğu.
+- Renkler: kırık beyaz #F7F5EF, krem #EAE5DB, antrasit #252A27; yazı tipi Lato. Köşeler keskin, gölge yok.
+- Görseller `anasayfa-gorseller/` içindedir: `3d-1..3.jpg` (3D çizimler), `magaza-ana/duvar/aski.jpg` (mağaza fotoğrafları), `elbise-askisi.jpg` (2:3 kategori görseli), sektör slaytları için `market, market-gondol, depo, hirdavat, hafif-rack`. Kategori kutuları Ticimax ürün resimlerini (`t:` ön eki), vitrin görsellerini (`v:`) ve bu klasörü (`a:`) kullanır.
 - Instagram gönderileri `INSTA_GONDERILER` listesindedir (site-geneli-kodu.js); yeni gönderi eklemek için bağlantıyı listeye yazmak yeterlidir (adres sonunda `/` olmalı, `?utm...` kısmı yazılmaz). Gönderiler sabit boyutlu iframe (`.../embed/`) olarak gösterilir; böylece sayfa düzeni bozulmaz.
-- Slider şu an 11 slayt içerir: market, gondol, depo (2), mağaza (3), hırdavat, hafif rack, 3D tasarım, özel üretim. Birleşik görseller `anasayfa-gorseller/` içindedir; `elbise-askisi.jpg` kategori kutusu içindir (`a:` ön eki).
