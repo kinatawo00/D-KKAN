@@ -102,3 +102,7 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 - Eski slider/banner blokları gizlenir (Ticimax panelinde silinmez).
 - `ANA.acik = false` iken yalnızca önizleme: `www.acarraf.com/?yeni-anasayfa=1` (kapatma: `?yeni-anasayfa=0`). Onaydan sonra `ANA.acik = true` yapılır.
 - Görseller: Ticimax ürün resimleri (static.ticimax.cloud) ve `vitrin-gorseller/` (küçükler `kucuk/`).
+
+### Ana sayfa slider (anasayfa-gorseller/)
+- Slider görselleri 1500x960 birleşik resimlerdir (sol/sağ iki pano). Kaynak fotoğraflar kullanıcıdan gelmiştir; üzerlerindeki yazı ve logolar temizlenmiştir.
+- Instagram gönderileri `INSTA_GONDERILER` listesindedir (site-geneli-kodu.js); yeni gönderi eklemek için bağlantıyı listeye yazmak yeterlidir.
