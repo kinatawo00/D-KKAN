@@ -253,17 +253,22 @@
     ".ar-bk.ar-yan span.ar-acik{display:block;color:var(--g);font-size:14px;margin-top:6px;line-height:1.4}",
     ".ar-bk.ar-yan i.ar-git{background:var(--k);color:#fff;align-self:flex-start}",
     "@media (max-width:1024px){.ar-bk.ar-yan{grid-column:span 6}}",
-    "@media (max-width:600px){.ar-bk.ar-yan{grid-column:span 2;aspect-ratio:16/9}.ar-bk.ar-yan .ar-yazi{padding:14px}.ar-bk.ar-yan b{font-size:18px}.ar-bk.ar-yan span.ar-acik{display:none}}",
+    "@media (max-width:600px){.ar-bk:last-child:nth-child(odd){grid-column:span 2;aspect-ratio:16/9}.ar-bk.ar-yan{grid-column:span 2;aspect-ratio:16/9}.ar-bk.ar-yan .ar-yazi{padding:14px}.ar-bk.ar-yan b{font-size:18px}.ar-bk.ar-yan span.ar-acik{display:none}}",
     /* instagram yatay şerit */
     ".ar-ig-ser{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(340px,86%);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;align-items:start}",
     ".ar-ig-k{scroll-snap-align:start}"
   ].join("");
 
   function anaBolumler() {
-    // ekstra kutular: [görsel, üst yazı, başlık, açıklama, bağlantı, sınıf]
+    // kategori kutuları: [görsel, üst yazı, başlık, açıklama, bağlantı, sınıf]
     var vitrin = [
-      ["t:havuz-sepet-tekerlekli-tel-sepet-magaz-9c0c-0.png", "Teşhir ve satış", "Tel Sepet ve Panolar", "Market ve mağaza sepetleri, tel panolar.", "/tel-sepetler-ve-panolar", "ar-yan"],
-      ["t:10lu-siyah-luks-elbise-askisi-ceket-ve-9d56-9.png", "Konfeksiyon", "Elbise Askıları", "Ceket, elbise, pantolon ve şal askıları.", "/elbise-askilari", "ar-yan"]
+      ["t:5-katli-celik-raf-sistemi-arsiv-ve-dep-f-f7e9.jpg", "Depo ve arşiv", "Çelik Raf Sistemleri", "", "/celik-raf-sistemleri", ""],
+      ["v:vtr011", "Mağaza", "Özel Raf Sistemleri", "", "/ozel-raf-sistemleri", ""],
+      ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Konfeksiyon", "Tekerlekli Askılıklar", "", "/tekerlekli-esek-askiliklar", ""],
+      ["t:konik-baston-duz-krom-konik-dikmeye-ge-bec3b-.jpg", "Aksesuar", "Kanca ve Bastonlar", "", "/metal-raf-aksesuarlari", ""],
+      ["v:vtr001", "Teşhir", "Özel Standlar", "", "/ozel-standlar", "ar-genis"],
+      ["t:havuz-sepet-tekerlekli-tel-sepet-magaz-9c0c-0.png", "Teşhir ve satış", "Tel Sepetler ve Panolar", "", "/tel-sepetler-ve-panolar", "ar-genis"],
+      ["t:10lu-siyah-luks-elbise-askisi-ceket-ve-9d56-9.png", "Konfeksiyon", "Elbise Askıları", "", "/elbise-askilari", "ar-genis"]
     ];
     // ana slider
     var slaytlar = [
@@ -271,7 +276,9 @@
       { g: "depo.jpg", u: "Depo ve arşiv", b: "Depo ve Arşiv Raf Sistemleri", y: "Cıvatasız çelik raflar; tek ünite veya bitişik sistem, 4 ile 7 kat seçenekleriyle.", l: "/celik-raf-sistemleri", d: "Çelik rafları incele", l2: "", d2: "Teklif alın" },
       { g: "magaza.jpg", u: "Mağaza ve butik", b: "Mağaza Raf Sistemleri", y: "Duvara monte konik dikme, AB1, UB1 ve baston sistemleriyle ayarlanabilir raf ve askı çözümleri.", l: "/metal-raf-aksesuarlari", d: "Sistemleri incele", l2: "/ozel-raf-sistemleri", d2: "Özel raf sistemleri" },
       { g: "hirdavat.jpg", u: "Hırdavat ve atölye", b: "Hırdavat ve Takım Tezgah Panoları", y: "Delikli pano ve kancalı reyon sistemleri. Beyaz ve antrasit renk seçenekleri.", l: "", d: "Teklif alın" },
-      { g: "hafif-rack.jpg", u: "Depo ve ağır yük", b: "Hafif Rack Raf Sistemleri", y: "Koli ve kasa istifi için ayarlanabilir raf aralıklı, yüksek taşıma kapasiteli rack sistemleri.", l: "", d: "Teklif alın" }
+      { g: "hafif-rack.jpg", u: "Depo ve ağır yük", b: "Hafif Rack Raf Sistemleri", y: "Koli ve kasa istifi için ayarlanabilir raf aralıklı, yüksek taşıma kapasiteli rack sistemleri.", l: "", d: "Teklif alın" },
+      { g: "market-gondol.jpg", u: "Market ve bakkal", b: "Market Gondol Raf Modelleri", y: "Pano, ayarlı raf ve sepet aparatlı gondol modelleri. Renk ve ölçüyü siz belirleyin.", l: "", d: "Teklif alın" },
+      { g: "ozel-uretim.jpg", u: "Projenize özel", b: "Mağazanıza Özel Üretim", y: "Ölçü, renk ve kaplama sizden; tasarım ve üretim bizden. Ürettiğimiz projelerden örnekler.", l: "/seckin-urunler", d: "Projeleri incele", l2: "", d2: "Teklif alın" }
     ];
     var kat = [
       ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Tekerlekli Askılıklar", "/tekerlekli-esek-askiliklar", ""],
