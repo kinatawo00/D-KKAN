@@ -133,32 +133,34 @@
     ".ar-tumu svg{width:16px;height:16px}",
     /* vitrin (bento) */
     ".ar-vit{padding:20px 0 8px}",
-    ".ar-bento{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:repeat(2,minmax(230px,1fr));gap:12px}",
-    ".ar-bk{position:relative;display:block;border-radius:18px;overflow:hidden;background:var(--z);min-height:230px;isolation:isolate}",
-    ".ar-bk:first-child{grid-row:span 2}",
-    ".ar-bk img{position:absolute;right:0;bottom:0;width:46%;height:86%;object-fit:contain;object-position:right bottom;transition:transform .35s;z-index:-1;mix-blend-mode:multiply}",
-    ".ar-bk:first-child img{width:80%;height:70%}",
-    ".ar-bk.ar-foto img{width:100%;height:100%;object-fit:cover;object-position:center;mix-blend-mode:normal}",
-    ".ar-bk.ar-foto:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.15) 60%,rgba(0,0,0,0));z-index:-1}",
+    /* tüm ürün fotoğrafları dikey (2:3): kutular da bu orana göre; fotoğraf kutuyu tamamen doldurur */
+    ".ar-bento{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px;align-items:stretch}",
+    ".ar-bk{position:relative;display:block;border-radius:18px;overflow:hidden;background:var(--z);isolation:isolate;aspect-ratio:2/3}",
+    ".ar-bk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .35s;z-index:-1}",
+    ".ar-bk:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.12) 50%,rgba(0,0,0,0) 70%);z-index:-1;pointer-events:none}",
     ".ar-bk:hover img{transform:scale(1.04)}",
-    ".ar-bk .ar-yazi{position:absolute;left:22px;top:20px;right:22px;max-width:52%}",".ar-bk.ar-foto .ar-yazi{max-width:72%}",
-    ".ar-bk:first-child .ar-yazi{max-width:80%;top:28px;left:28px}",
-    ".ar-bk small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t);margin-bottom:6px}",
-    ".ar-bk b{display:block;font-size:22px;line-height:1.15;font-weight:800}",
-    ".ar-bk:first-child b{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.02em}",
-    ".ar-bk span.ar-acik{display:block;font-size:14px;color:var(--g);margin-top:6px;line-height:1.4}",
-    ".ar-bk.ar-foto b,.ar-bk.ar-foto span.ar-acik{color:#fff}.ar-bk.ar-foto small{color:#ffd2ad}",
-    ".ar-bk i.ar-git{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-style:normal;font-weight:700;font-size:14px;background:var(--k);color:#fff;padding:9px 14px;border-radius:999px}",
-    ".ar-bk.ar-foto i.ar-git{background:#fff;color:var(--k)}",
+    ".ar-bk .ar-yazi{position:absolute;left:18px;top:18px;right:18px}",
+    ".ar-bk small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd2ad;margin-bottom:6px}",
+    ".ar-bk b{display:block;font-size:20px;line-height:1.15;font-weight:800;color:#fff}",
+    ".ar-bk span.ar-acik{display:none}",
+    ".ar-bk i.ar-git{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-style:normal;font-weight:700;font-size:14px;background:#fff;color:var(--k);padding:8px 13px;border-radius:999px}",
     ".ar-bk i.ar-git svg{width:15px;height:15px}",
+    /* büyük kutu: solda yazı, sağda dikey fotoğraf */
+    ".ar-bk.ar-buyuk{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr}",
+    ".ar-bk.ar-buyuk:after{display:none}",
+    ".ar-bk.ar-buyuk img{position:relative;inset:auto;order:2;z-index:0;height:100%;min-height:100%}",
+    ".ar-bk.ar-buyuk .ar-yazi{position:static;order:1;padding:28px 24px;display:flex;flex-direction:column;justify-content:center}",
+    ".ar-bk.ar-buyuk small{color:var(--t)}",
+    ".ar-bk.ar-buyuk b{color:var(--k);font-size:clamp(26px,2.6vw,36px);letter-spacing:-.02em}",
+    ".ar-bk.ar-buyuk span.ar-acik{display:block;font-size:15px;color:var(--g);margin-top:8px;line-height:1.45}",
+    ".ar-bk.ar-buyuk i.ar-git{background:var(--k);color:#fff;align-self:flex-start;margin-top:18px;padding:10px 16px}",
     /* kategori şeridi */
     ".ar-ks{padding:26px 0 6px}",
     ".ar-kser{display:grid;grid-template-columns:repeat(8,1fr);gap:14px}",
     ".ar-kk{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:700;font-size:14px;line-height:1.25}",
     ".ar-kk span.ar-y{width:100%;aspect-ratio:1;border-radius:50%;background:var(--z);overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid transparent;transition:border-color .2s}",
     ".ar-kk:hover span.ar-y{border-color:var(--t)}",
-    ".ar-kk img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply}",
-    ".ar-kk.ar-foto img{width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}",
+    ".ar-kk img{width:100%;height:100%;object-fit:cover}",
     /* ürün blok başlıkları */
     ".ar-blokbas{padding:30px 0 0}",
     /* özel üretim galerisi */
@@ -178,12 +180,11 @@
     ".ar-alt .ar-m b{display:block;color:var(--k);font-size:15px;margin-bottom:2px}",
     ".ar-alt .ar-m a{color:var(--t);font-weight:700}",
     /* tablet / telefon */
-    "@media (max-width:1024px){.ar-bento{grid-template-columns:1fr 1fr;grid-template-rows:auto}.ar-bk:first-child{grid-column:span 2;grid-row:auto;min-height:300px}",
+    "@media (max-width:1024px){.ar-bento{grid-template-columns:repeat(4,1fr)}.ar-bk.ar-buyuk{grid-column:span 4;grid-template-columns:1fr minmax(0,.62fr)}.ar-bk.ar-buyuk img{aspect-ratio:2/3}",
     ".ar-kser{grid-template-columns:repeat(4,1fr)}.ar-seritler{grid-auto-columns:calc((100% - 24px)/3)}.ar-alt .ar-ana-ic>div{grid-template-columns:1fr 1fr}.ar-alt .ar-m:nth-child(3){border-left:0}.ar-alt .ar-m:nth-child(n+3){border-top:1px solid #e7e2dc}}",
-    "@media (max-width:600px){.ar-vit{padding-top:12px}.ar-bento{gap:10px}.ar-bk{min-height:190px;border-radius:14px}.ar-bk:first-child{min-height:260px}",
-    ".ar-bk .ar-yazi{left:14px;top:14px;right:14px;max-width:70%}.ar-bk:first-child .ar-yazi{left:18px;top:18px}",
-    ".ar-bk b{font-size:17px}.ar-bk span.ar-acik{display:none}.ar-bk:first-child span.ar-acik{display:block}.ar-bk i.ar-git{padding:7px 11px;font-size:13px;margin-top:10px}",
-    ".ar-bk img{width:62%;height:58%}",".ar-bk:first-child img{width:70%;height:58%}",".ar-bk .ar-yazi{max-width:86%}",
+    "@media (max-width:600px){.ar-vit{padding-top:12px}.ar-bento{grid-template-columns:1fr 1fr;gap:10px}.ar-bk{border-radius:14px}",
+    ".ar-bk.ar-buyuk{grid-column:span 2;grid-template-columns:1.1fr 1fr}.ar-bk.ar-buyuk .ar-yazi{padding:18px 16px}.ar-bk.ar-buyuk b{font-size:24px}.ar-bk.ar-buyuk span.ar-acik{font-size:14px}",
+    ".ar-bk .ar-yazi{left:14px;top:14px;right:14px}.ar-bk b{font-size:17px}.ar-bk i.ar-git{padding:7px 11px;font-size:13px;margin-top:10px}",
     ".ar-kser{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:84px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;gap:12px}",
     ".ar-kk{scroll-snap-align:start;font-size:12.5px}",
     ".ar-seritler{grid-auto-columns:62%;margin:0 -16px;padding:0 16px 8px}.ar-tumu{font-size:14px}.ar-bas p{font-size:14px}}"
@@ -191,7 +192,7 @@
 
   function anaBolumler() {
     var vitrin = [
-      ["t:5-katli-celik-raf-sistemi-arsiv-ve-dep-f-f7e9.jpg", "Depo ve arşiv", "Çelik Raf Sistemleri", "Cıvatasız, kolay kurulum; tek ünite ya da bitişik sistem.", "/celik-raf-sistemleri", ""],
+      ["t:5-katli-celik-raf-sistemi-arsiv-ve-dep-f-f7e9.jpg", "Depo ve arşiv", "Çelik Raf Sistemleri", "Cıvatasız, kolay kurulum; tek ünite ya da bitişik sistem.", "/celik-raf-sistemleri", "ar-buyuk"],
       ["v:vtr011", "Mağaza", "Özel Raf Sistemleri", "Butik ve mağazalar için duvar sistemleri.", "/ozel-raf-sistemleri", "ar-foto"],
       ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Konfeksiyon", "Tekerlekli Askılıklar", "Ayarlı, katlanır, çift katlı modeller.", "/tekerlekli-esek-askiliklar", ""],
       ["t:konik-baston-duz-krom-konik-dikmeye-ge-bec3b-.jpg", "Aksesuar", "Kanca ve Bastonlar", "Tel pano, kanallı pano ve profil uyumlu.", "/metal-raf-aksesuarlari", ""],
@@ -217,7 +218,7 @@
     function bolum(sinif, ic) { var s = document.createElement("section"); s.className = "ar-ana-b " + sinif; s.innerHTML = '<div class="ar-ana-ic">' + ic + "</div>"; return s; }
 
     var vit = bolum("ar-vit", '<div class="ar-bento">' + vitrin.map(function (x, i) {
-      return '<a class="ar-bk ' + x[5] + '" href="' + x[4] + '">' + resim(x[0], i === 0 ? 900 : 600, x[2]) +
+      return '<a class="ar-bk ' + x[5] + '" href="' + x[4] + '">' + resim(x[0], 600, x[2]) +
         '<div class="ar-yazi"><small>' + x[1] + "</small><b>" + x[2] + '</b><span class="ar-acik">' + x[3] + '</span><i class="ar-git">' + (i === 0 ? "Ürünleri incele " : "İncele ") + OK + "</i></div></a>";
     }).join("") + "</div>");
 
