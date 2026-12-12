@@ -98,6 +98,7 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 `script-yonetimi-yukleyici.txt` (Ticimax Script Yönetimi > Tüm Sayfalar): her sayfada site-geneli.js'i, /raf-hesaplama sayfasında ayrıca hesaplayıcıyı GitHub'daki son kayda sabitlenmiş jsDelivr adresinden yükler.
 
 ## Yeni ana sayfa (site-geneli.js içinde)
-- Ana sayfada eski slider/banner blokları gizlenir; yerine hesaplayıcıya yönlendiren giriş, ihtiyaç seçici, kategoriler, "3 adımda" bandı, özel üretim galerisi ve teklif bandı eklenir. Ticimax ürün blokları korunur.
+- Ürün odaklı vitrin: fotoğraflı kategori kutuları (bento), fotoğraflı kategori şeridi, Ticimax ürün blokları (başlıklı), özel üretim galerisi, sade güven şeridi. Hesaplayıcı yönlendirmesi yok.
+- Eski slider/banner blokları gizlenir (Ticimax panelinde silinmez).
 - `ANA.acik = false` iken yalnızca önizleme: `www.acarraf.com/?yeni-anasayfa=1` (kapatma: `?yeni-anasayfa=0`). Onaydan sonra `ANA.acik = true` yapılır.
-- Galeri görselleri: `vitrin-gorseller/kucuk/` (440x660).
+- Görseller: Ticimax ürün resimleri (static.ticimax.cloud) ve `vitrin-gorseller/` (küçükler `kucuk/`).
