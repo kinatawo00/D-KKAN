@@ -96,3 +96,8 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 ## Site geneli eklentiler ve vitrin ürünleri
 `site-geneli-kodu.js` -> `site-geneli.js` (birlestir.py): sitenin tüm sayfalarında çalışır. Vitrin (referans) ürünlerinde (stok kodu `VTR` ile başlayan ya da fiyatı 0 olan ürünler) fiyat, adet ve sepete ekle gizlenir; ürün sayfasında "Projenize özel üretim" kutusu (WhatsApp + telefon), listelerde "Özel üretim · Teklif alın" etiketi gösterilir.
 `script-yonetimi-yukleyici.txt` (Ticimax Script Yönetimi > Tüm Sayfalar): her sayfada site-geneli.js'i, /raf-hesaplama sayfasında ayrıca hesaplayıcıyı GitHub'daki son kayda sabitlenmiş jsDelivr adresinden yükler.
+
+## Yeni ana sayfa (site-geneli.js içinde)
+- Ana sayfada eski slider/banner blokları gizlenir; yerine hesaplayıcıya yönlendiren giriş, ihtiyaç seçici, kategoriler, "3 adımda" bandı, özel üretim galerisi ve teklif bandı eklenir. Ticimax ürün blokları korunur.
+- `ANA.acik = false` iken yalnızca önizleme: `www.acarraf.com/?yeni-anasayfa=1` (kapatma: `?yeni-anasayfa=0`). Onaydan sonra `ANA.acik = true` yapılır.
+- Galeri görselleri: `vitrin-gorseller/kucuk/` (440x660).
