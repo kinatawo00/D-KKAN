@@ -315,7 +315,7 @@
       }).join("") + '</div><button type="button" class="ar-btn ar-ince ar-kat-d">Tüm kategorileri göster</button></div>', "Ürün kategorileri");
 
     // seçkin ürünler: içerik anaSayfa() içinde Ticimax kartlarından doldurulur
-    var seckin = bolum("ar-seckin", ustBas("Seçkin ürünler", "En çok tercih edilen ürünlerimiz", tumu("/seckin-urunler", "Tümünü gör")) +
+    var seckin = bolum("ar-seckin", ustBas("Seçkin ürünler", "Seçtiğimiz ürünler", tumu("/seckin-urunler", "Tümünü gör")) +
       '<div class="ar-ur-yol" role="region" aria-label="Seçkin ürünler" tabindex="0"></div>' +
       '<div class="ar-ur-k"><button type="button" class="ar-ok-d ar-geri ar-ur-geri" aria-label="Önceki ürünler">' + OK_D + '</button><span class="ar-ur-cz"><i></i></span><button type="button" class="ar-ok-d ar-ur-ileri" aria-label="Sonraki ürünler">' + OK_D + "</button></div>", "Seçkin ürünler");
     seckin.style.display = "none";
@@ -404,7 +404,7 @@
 
   // Seçkin ürünler: Ticimax ürün kartlarındaki gerçek ad, fiyat, bağlantı ve görsel okunur;
   // "Sepete ekle" Ticimax'ın kendi düğmesine tıklar (sepet ve olaylar değişmez).
-  function urunSlider(kok, kaynak) {
+  function urunSlider(kok, kaynak, uzak) {
     var gorulen = {}, liste = [];
     [].forEach.call(kaynak.querySelectorAll(".productItem"), function (p) {
       if (p.closest(".cloned")) return;
@@ -416,16 +416,17 @@
       if (!src || src.indexOf("data:") === 0) src = im && im.currentSrc || "";
       src = src.replace("width=1000", "width=600");
       var fy = p.querySelector(".discountPriceSpan") || p.querySelector(".productPrice"), fyEl = p.querySelector(".productPrice");
-      var gizli = !fyEl || window.getComputedStyle(fyEl).display === "none";
+      var gizli = !fyEl || (uzak ? /^\W*0+([.,]0+)?\W*$/.test(fy ? fy.textContent.replace(/\s+/g, "").replace(/[^0-9.,]/g, "") : "0") : window.getComputedStyle(fyEl).display === "none");
       var uy = p.querySelector(".urunListStokUyari");
       liste.push({
         href: ad.getAttribute("href"), ad: ad.textContent.replace(/\s+/g, " ").trim(), src: src,
         fiyat: gizli || !fy ? "" : fy.textContent.replace(/\s+/g, " ").trim(),
         uyari: uy ? uy.textContent.replace(/\s+/g, " ").trim() : "",
-        sepet: p.querySelector(".btnAddToCart")
+        sepet: uzak ? null : p.querySelector(".btnAddToCart")
       });
     });
     if (!liste.length) return false;
+    if (uzak) liste = liste.slice(0, 12);
     var yol = kok.querySelector(".ar-ur-yol");
     yol.innerHTML = liste.map(function (u, i) {
       return '<article class="ar-uk"><a class="ar-uk-r" href="' + u.href + '" tabindex="-1" aria-hidden="true"><img ' + (i > 4 ? 'loading="lazy" ' : "") + 'decoding="async" alt="" src="' + u.src + '"></a>' +
@@ -511,15 +512,19 @@
     var kd = B.kat.querySelector(".ar-kat-d"), kg = B.kat.querySelector(".ar-kat-g");
     if (kd) kd.addEventListener("click", function () { kg.classList.add("ar-hepsi"); kd.style.display = "none"; });
     sliderKur(B.studyo);
-    // seçkin ürünler: Ticimax "En çok satanlar" kartlarından
-    var u2 = document.getElementById("urunblok_2");
+    // seçkin ürünler: /seckin-urunler kategori sayfasındaki gerçek ürünlerden
     var sira = [B.seckin, B.studyo, B.magaza, B.sektor, B.surec, B.proje];
     var ref = B.kat;
     sira.forEach(function (b) { ref.parentNode.insertBefore(b, ref.nextSibling); ref = b; });
-    if (u2) {
-      if (urunSlider(B.seckin, u2)) u2.className += " ar-gizli";
-      else B.seckin.style.display = "none";
-    }
+    var u2 = document.getElementById("urunblok_2"); if (u2) u2.className += " ar-gizli";
+    try {
+      fetch("/seckin-urunler", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        if (!t) return;
+        var d = new DOMParser().parseFromString(t, "text/html");
+        var kay = d.querySelector("#ProductPageProductList") || d;
+        urunSlider(B.seckin, kay, true);
+      }).catch(function () {});
+    } catch (e) {}
     kap.appendChild(B.alt);
     instaKur(B.proje);
     // Ticimax kaydırıcılarında otomatik kaymayı durdur
