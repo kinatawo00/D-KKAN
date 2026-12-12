@@ -100,7 +100,7 @@ Doğrudan link: `/raf-hesaplama#magaza-sistemleri`.
 ## Yeni ana sayfa (site-geneli.js içinde)
 - Ürün odaklı vitrin: fotoğraflı kategori kutuları (bento), fotoğraflı kategori şeridi, Ticimax ürün blokları (başlıklı), özel üretim galerisi, sade güven şeridi. Hesaplayıcı yönlendirmesi yok.
 - Eski slider/banner blokları gizlenir (Ticimax panelinde silinmez).
-- `ANA.acik = false` iken yalnızca önizleme: `www.acarraf.com/?yeni-anasayfa=1` (kapatma: `?yeni-anasayfa=0`). Onaydan sonra `ANA.acik = true` yapılır.
+- `ANA.acik = true`: yeni ana sayfa yayında (Aralık 2026). Eski görünümü görmek için `?yeni-anasayfa=0`, geri dönmek için `?yeni-anasayfa=1`. Geri almak gerekirse `ANA.acik = false` yapılır.
 - Görseller: Ticimax ürün resimleri (static.ticimax.cloud) ve `vitrin-gorseller/` (küçükler `kucuk/`).
 
 ### Ana sayfa (Acar Raf web tasarım rehberine göre, önizleme: ?yeni-anasayfa=1)

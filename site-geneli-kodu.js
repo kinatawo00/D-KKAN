@@ -96,8 +96,8 @@
   /* ---------- Yeni ana sayfa (ürün odaklı vitrin) ----------
      Eski slider ve bannerlar gizlenir; yerine fotoğraflı kategori vitrini, kategori şeridi ve özel üretim galerisi gelir.
      Ticimax ürün blokları (çok satanlar, kancalar, bastonlar, tüm ürünler) korunur, başlık eklenir.
-     ANA.acik = false iken yalnızca önizleme açılır: www.acarraf.com/?yeni-anasayfa=1 (kapatmak: ?yeni-anasayfa=0) */
-  var ANA = { acik: false };
+     ANA.acik = true: yeni ana sayfa herkese açık. Eski görünüm için www.acarraf.com/?yeni-anasayfa=0 (geri: ?yeni-anasayfa=1) */
+  var ANA = { acik: true };
   // Instagram gönderi/reels bağlantıları: buraya eklenenler ana sayfada "Kurduğumuz mağazalar" bölümünde gösterilir
   var INSTA_GONDERILER = [
     "https://www.instagram.com/p/DYACfatDCCK/",
