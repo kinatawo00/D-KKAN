@@ -238,7 +238,9 @@
     ".ar-insta{overflow:hidden;position:relative;clear:both}",
     ".ar-ig-ser{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(340px,86%);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;align-items:start}",
     ".ar-ig-k{scroll-snap-align:start;height:690px;border:1px solid var(--ci);overflow:hidden;background:#fff}",
-    ".ar-ig-k iframe{display:block;width:100%;height:100%;border:0}",
+    ".ar-ig-k iframe{max-width:100%!important;min-width:0!important;width:100%!important}",
+    ".ar-ig-k.ar-ig-yedek{display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--kr);height:auto;min-height:220px}",
+    ".ar-ig-k.ar-ig-yedek a{font-weight:700;color:var(--an)!important;border-bottom:1px solid var(--an)}",
     ".ar-ig-kart{display:flex;align-items:center;gap:16px;padding:20px 22px;color:#fff!important;background:linear-gradient(90deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}",
     ".ar-ig-kart .ar-ig-logo{width:52px;height:52px;flex:none;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}.ar-ig-kart .ar-ig-logo svg{width:30px;height:30px}",
     ".ar-ig-kart b{display:block;font-size:18px}.ar-ig-kart span{font-size:14px;line-height:1.4}.ar-ig-kart i{margin-left:auto;font-style:normal;font-weight:800;background:#fff;color:#c13584;padding:10px 18px;white-space:nowrap}",
@@ -370,7 +372,7 @@
       ustBas("Kurduğumuz mağazalar", "Tamamladığımız projelerin fotoğraf ve videoları Instagram hesabımızda.", instaAdres, "@" + AYAR.instagram).replace('class="ar-tumu"', 'class="ar-tumu" target="_blank" rel="noopener"') +
       (INSTA_GONDERILER.length ?
         '<div class="ar-ig-ser">' + INSTA_GONDERILER.map(function (u, i) {
-          return '<div class="ar-ig-k"><iframe loading="lazy" title="Instagram gönderisi ' + (i + 1) + '" src="' + u + 'embed/" scrolling="no" allowtransparency="true" allowfullscreen="true" frameborder="0"></iframe></div>';
+          return '<div class="ar-ig-k"><blockquote class="instagram-media" data-instgrm-permalink="' + u + '" data-instgrm-version="14" style="margin:0;width:100%;min-width:0;max-width:100%"><a href="' + u + '" target="_blank" rel="noopener">Instagram gönderisini görüntüle</a></blockquote></div>';
         }).join("") + "</div>" :
         '<a class="ar-ig-kart" target="_blank" rel="noopener" href="' + instaAdres + '"><span class="ar-ig-logo">' + IG_SVG + "</span><span><b>@" + AYAR.instagram + "</b>Mağaza kurulumlarımızı ve yeni projelerimizi izleyin</span><i>Takip et</i></a>"), "Instagram");
 
@@ -447,6 +449,18 @@
       if (h) h.parentNode.insertBefore(B.baslik(b[1], b[2], b[3]), h);
     });
     kap.appendChild(B.alt);
+    // Instagram: resmi embed.js; yüklenmeyen gönderi yerine bağlantı gösterilir
+    if (INSTA_GONDERILER.length) {
+      if (window.instgrm && window.instgrm.Embeds) { try { window.instgrm.Embeds.process(); } catch (e) {} }
+      else if (!document.getElementById("ar-ig-js")) { var ig = document.createElement("script"); ig.id = "ar-ig-js"; ig.async = true; ig.src = "https://www.instagram.com/embed.js"; document.body.appendChild(ig); }
+      setTimeout(function () {
+        [].forEach.call(document.querySelectorAll(".ar-ig-k"), function (k) {
+          if (k.querySelector("iframe")) return;
+          var l = k.querySelector("a"); if (!l) return;
+          k.className += " ar-ig-yedek"; k.innerHTML = '<a target="_blank" rel="noopener" href="' + l.getAttribute("href") + '">Bu gönderiyi Instagram\'da izle</a>';
+        });
+      }, 12000);
+    }
     // ürün kaydırıcılarında otomatik kaymayı durdur (müşteri kendi kaydırsın)
     function durdur() {
       try { if (window.jQuery) window.jQuery("#mainHolder_divDesign .owl-carousel").trigger("stop.owl.autoplay"); } catch (e) {}
