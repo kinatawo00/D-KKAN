@@ -48,6 +48,7 @@ Güncelleme adımları:
 Yükleyici dal adını (`@ccr-0392e0ab-f5pjug`) kullandığı için sitedeki kodu değiştirmek gerekmez.
 
 ### Sayfa içeriği kaydedilemezse: Script Yönetimi yükleyicisi
+**Aralık 2026:** `script-yonetimi-yukleyici.txt` HEAD bölümüne konur (eski body yükleyicisinin yerine). Ana sayfada eski Ticimax bloklarını yeni tasarım kurulana kadar gizler (`#ar-bekle`, en fazla 6 sn), son sürümü önbellekten hemen yükler ve yenisini arka planda kontrol eder. `site-geneli.js` ana sayfayı DOMContentLoaded beklemeden, footer oluşur oluşmaz kurar.
 Ticimax sayfa içeriğine `<script>` içeren kod kaydedilemiyorsa `script-yonetimi-yukleyici.txt` Script Yönetimi'ne (Tüm Sayfalar) eklenir.
 Yükleyici yalnızca `/raf-hesaplama` sayfasında çalışır: sayfadaki eski hesaplayıcıyı (`#raf-secim`) veya "Raf hesaplayıcı yükleniyor" yazısını yeni hesaplayıcıyla değiştirir; ikisi de yoksa içeriğin sonuna ekler.
 Yükleyici dal adını kullandığı için güncellemelerde sitedeki kod değişmez; yalnızca jsDelivr önbelleği temizlenir. Adresin sonundaki `?v=` değeri 10 dakikada bir değişir; böylece tarayıcılar (jsDelivr 7 gün sakla dese de) en geç 10 dakika içinde yeni sürümü alır.

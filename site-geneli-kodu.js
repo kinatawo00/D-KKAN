@@ -804,5 +804,19 @@
     new MutationObserver(function () { clearTimeout(zaman); zaman = setTimeout(calis, 120); })
       .observe(document.body, { childList: true, subtree: true });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", baslat); else baslat();
+  // yükleyicinin ana sayfada eski blokları saklayan stili (#ar-bekle): iş bitince kaldırılır
+  function bekleKaldir() { var b = document.getElementById("ar-bekle"); if (b && b.parentNode) b.parentNode.removeChild(b); }
+  if (document.readyState === "loading") {
+    // sayfanın tamamını beklemeden: ana içerik ve alt bilgi (footer) gelince ana sayfayı hemen kur
+    var erkenSay = 0;
+    (function erken() {
+      if (document.getElementById("mainHolder_divDesign") && document.querySelector("footer")) {
+        try { panelBloklariniGizle(); anaSayfa(); } catch (e) {}
+        if (anaKuruldu) bekleKaldir();
+        return;
+      }
+      if (document.readyState === "loading" && erkenSay++ < 400) setTimeout(erken, 25);
+    })();
+    document.addEventListener("DOMContentLoaded", function () { baslat(); bekleKaldir(); });
+  } else { baslat(); bekleKaldir(); }
 })();
