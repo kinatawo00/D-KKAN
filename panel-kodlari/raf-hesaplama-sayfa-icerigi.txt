@@ -1,0 +1,11 @@
+<div id="raf-hesapla-uygulama"><p style="padding:48px 0;text-align:center;color:#777">Raf hesaplayıcı yükleniyor…</p></div>
+<script>
+(function () {
+  var DEPO = "kinatawo00/D-KKAN", DAL = "ccr-0392e0ab-f5pjug", k = null;
+  try { k = JSON.parse(localStorage.getItem("acarRafSurum") || "null"); } catch (e) {}
+  var v = k && /^[0-9a-f]{40}$/.test(k.s) ? k.s : DAL;
+  var s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/gh/" + DEPO + "@" + v + "/raf-hesapla-uygulama.js" + (v === DAL ? "?v=" + Math.floor(Date.now() / 600000) : "");
+  document.head.appendChild(s);
+})();
+</script>

@@ -852,6 +852,7 @@
     }
   }
   // /raf-hesaplama sayfasında: sayfanın tamamını beklemeden kökü hazırla ve hesaplayıcıyı yükle
+  var hesapBetikEklendi = false;
   var ISKELET = '<div class="ar-rh-isk" aria-busy="true"><h2>Kendi Rafını Kendin Hesapla</h2><p>Hesaplayıcı hazırlanıyor…</p><div><i></i><i></i><i></i><i></i></div></div>';
   function hesapSayfasiErken() {
     if (location.pathname.replace(/\/+$/, "").toLowerCase() !== "/raf-hesaplama") return true;
@@ -859,6 +860,8 @@
     if (mevcut) {
       // yükleyici kökü boş oluşturduysa hesaplayıcı gelene kadar iskelet göster
       if (!mevcut.dataset.ok && !mevcut.children.length) mevcut.innerHTML = ISKELET;
+      // kök sayfa içeriğinde hazırsa hesaplayıcıyı beklemeden yükle (yükleyici zaten yüklediyse tekrar çalışmaz)
+      if (!mevcut.dataset.ok && !hesapBetikEklendi) { hesapBetikEklendi = true; var b = document.createElement("script"); b.src = HESAP_ADRES; document.head.appendChild(b); }
       return true;
     }
     var alan = document.getElementById("divCenterBlock");
@@ -873,6 +876,7 @@
       alan.querySelectorAll("p, div, span").forEach(function (e) { if (!yer && e.children.length === 0 && /Raf hesaplay/i.test(e.textContent)) yer = e; });
       if (yer) yer.parentNode.replaceChild(kok, yer); else alan.appendChild(kok);
     }
+    hesapBetikEklendi = true;
     var s = document.createElement("script"); s.src = HESAP_ADRES; document.head.appendChild(s);
     return true;
   }
