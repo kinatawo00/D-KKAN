@@ -5,6 +5,7 @@
   if (window.AcarRafSiteGeneli) return;
   window.AcarRafSiteGeneli = 1;
   // görsellerin adresi için bu dosyanın yüklendiği jsDelivr sürümü
+  var BU_ADRES = (document.currentScript && document.currentScript.src) || "";
   var KAYNAK = ((document.currentScript && document.currentScript.src) || "").replace(/site-geneli\.js.*$/, "") ||
     "https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/";
   var AYAR = {
@@ -33,7 +34,30 @@
     ".ar-teklif .ar-d{display:flex;flex-wrap:wrap;gap:8px}",
     ".ar-teklif a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none}",
     ".ar-teklif a.ar-wa{background:#25d366;color:#fff}",
-    ".ar-teklif a.ar-tel{background:#2f3338;color:#fff}"
+    ".ar-teklif a.ar-tel{background:#2f3338;color:#fff}",
+    // "Kendi Rafını Kendin Hesapla" düğmesi (panel kodundaki satır içi stilin üzerine)
+    "#rh-buton{margin:20px auto!important;max-width:620px;padding:0 4px}",
+    "#rh-buton>a,#rh-buton a.ar-rh{display:flex!important;align-items:center;gap:16px;width:100%;box-sizing:border-box;text-align:left;padding:16px 18px!important;border-radius:16px!important;",
+    "background:linear-gradient(135deg,#2c322f 0%,#1d211f 100%)!important;color:#fff!important;font-size:17px!important;font-weight:800!important;text-decoration:none!important;",
+    "box-shadow:0 10px 28px -12px rgba(29,33,31,.55);border:1px solid rgba(255,255,255,.06);transition:transform .2s ease,box-shadow .2s ease}",
+    "#rh-buton>a:hover,#rh-buton>a:focus-visible{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(29,33,31,.6)}",
+    "#rh-buton>a:focus-visible{outline:3px solid #e2701f;outline-offset:3px}",
+    "#rh-buton>div{display:none}",
+    ".ar-rh-ik{flex:none;width:52px;height:52px;border-radius:14px;background:#e2701f;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}",
+    ".ar-rh-ik svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
+    ".ar-rh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;line-height:1.25}",
+    ".ar-rh-t b{font-size:18px;font-weight:800;letter-spacing:-.01em}",
+    ".ar-rh-t small{font-size:13.5px;font-weight:400;color:rgba(255,255,255,.72)}",
+    ".ar-rh-ok{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;transition:background .2s,transform .2s}",
+    ".ar-rh-ok svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
+    "#rh-buton>a:hover .ar-rh-ok{background:#e2701f;border-color:#e2701f;transform:translateX(3px)}",
+    "@media (max-width:480px){#rh-buton>a{gap:12px;padding:14px!important}.ar-rh-ik{width:44px;height:44px;border-radius:12px}.ar-rh-t b{font-size:16px}.ar-rh-t small{font-size:12.5px}.ar-rh-ok{width:34px;height:34px}}",
+    "@media (prefers-reduced-motion:reduce){#rh-buton>a,.ar-rh-ok{transition:none}}",
+    // hesaplayıcı yüklenirken iskelet
+    ".ar-rh-isk{padding:8px 0 24px;font-family:inherit}.ar-rh-isk h2{margin:0 0 6px;font-size:26px;font-weight:800;color:#1b1b1b}.ar-rh-isk p{margin:0 0 18px;color:#666}",
+    ".ar-rh-isk>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}",
+    ".ar-rh-isk i{display:block;height:180px;border-radius:14px;border:2px solid #eee;background:linear-gradient(90deg,#f3f3f3 25%,#fafafa 50%,#f3f3f3 75%);background-size:200% 100%;animation:ar-rh-p 1.2s linear infinite}",
+    "@keyframes ar-rh-p{to{background-position:-200% 0}}"
   ].join("");
   var st = document.createElement("style");
   st.textContent = css;
@@ -796,7 +820,62 @@
       setTimeout(function () { var k = cek.querySelector(".ar-cek-kapat"); if (k) k.focus(); }, 60);
     }, true);
   }
-  function calis() { try { urunSayfasi(); kartlar(); } catch (e) {} try { panelBloklariniGizle(); } catch (e) {} try { anaSayfa(); } catch (e) {} try { ekler(); } catch (e) {} }
+  // ---------- Raf hesaplayıcı: hızlı açılış ----------
+  var HESAP_ADRES = KAYNAK + "raf-hesapla-uygulama.js" + ((BU_ADRES.split("site-geneli.js")[1]) || "");
+  var hesapOnYuklendi = false;
+  function hesapOnYukle() {
+    if (hesapOnYuklendi || !document.head) return;
+    hesapOnYuklendi = true;
+    var l = document.createElement("link"); l.rel = "prefetch"; l.as = "script"; l.href = HESAP_ADRES;
+    document.head.appendChild(l);
+  }
+  var RH_IK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6.5h8v3H8z"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>';
+  function rhButon() {
+    var d = document.getElementById("rh-buton");
+    if (!d || d.getAttribute("data-ar")) return;
+    var a = d.querySelector("a"); if (!a) return;
+    d.setAttribute("data-ar", "1");
+    a.className = "ar-rh";
+    a.removeAttribute("style");
+    a.innerHTML = '<span class="ar-rh-ik">' + RH_IK + '</span><span class="ar-rh-t"><b>Kendi Rafını Kendin Hesapla</b>' +
+      "<small>Duvar ölçünü gir; kaç raf sığacağını ve fiyatını hemen gör.</small></span>" +
+      '<span class="ar-rh-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+    ["pointerenter", "touchstart", "focus"].forEach(function (o) { a.addEventListener(o, hesapOnYukle, { passive: true }); });
+  }
+  // hesaplayıcıya bağlantı olan sayfalarda dosyayı boşta önceden indir (tıklayınca beklemesin)
+  function hesapBaglantisi() {
+    if (hesapOnYuklendi) return;
+    if (document.querySelector('a[href*="/raf-hesaplama"]')) {
+      if (window.requestIdleCallback) requestIdleCallback(hesapOnYukle, { timeout: 3000 }); else setTimeout(hesapOnYukle, 1500);
+    }
+  }
+  // /raf-hesaplama sayfasında: sayfanın tamamını beklemeden kökü hazırla ve hesaplayıcıyı yükle
+  var ISKELET = '<div class="ar-rh-isk" aria-busy="true"><h2>Kendi Rafını Kendin Hesapla</h2><p>Hesaplayıcı hazırlanıyor…</p><div><i></i><i></i><i></i><i></i></div></div>';
+  function hesapSayfasiErken() {
+    if (location.pathname.replace(/\/+$/, "").toLowerCase() !== "/raf-hesaplama") return true;
+    var mevcut = document.getElementById("raf-hesapla-uygulama");
+    if (mevcut) {
+      // yükleyici kökü boş oluşturduysa hesaplayıcı gelene kadar iskelet göster
+      if (!mevcut.dataset.ok && !mevcut.children.length) mevcut.innerHTML = ISKELET;
+      return true;
+    }
+    var alan = document.getElementById("divCenterBlock");
+    if (!alan || !document.querySelector("footer")) return false;
+    var kok = document.createElement("div");
+    kok.id = "raf-hesapla-uygulama";
+    kok.innerHTML = ISKELET;
+    var eski = document.getElementById("raf-secim"), yer = null;
+    // sayfadaki hazır seçim kartları hesaplayıcı yüklenene kadar görünür kalsın
+    if (eski) { eski.parentNode.replaceChild(kok, eski); kok.innerHTML = ""; kok.appendChild(eski); }
+    else {
+      alan.querySelectorAll("p, div, span").forEach(function (e) { if (!yer && e.children.length === 0 && /Raf hesaplay/i.test(e.textContent)) yer = e; });
+      if (yer) yer.parentNode.replaceChild(kok, yer); else alan.appendChild(kok);
+    }
+    var s = document.createElement("script"); s.src = HESAP_ADRES; document.head.appendChild(s);
+    return true;
+  }
+
+  function calis() { try { rhButon(); hesapBaglantisi(); hesapSayfasiErken(); } catch (e) {} try { urunSayfasi(); kartlar(); } catch (e) {} try { panelBloklariniGizle(); } catch (e) {} try { anaSayfa(); } catch (e) {} try { ekler(); } catch (e) {} }
   var zaman;
   function baslat() {
     calis();
@@ -808,6 +887,12 @@
   function bekleKaldir() { var b = document.getElementById("ar-bekle"); if (b && b.parentNode) b.parentNode.removeChild(b); }
   if (document.readyState === "loading") {
     // sayfanın tamamını beklemeden: ana içerik ve alt bilgi (footer) gelince ana sayfayı hemen kur
+    var hesapSay = 0;
+    (function hesapErken() {
+      var bitti = false;
+      try { bitti = hesapSayfasiErken(); } catch (e) { bitti = true; }
+      if (!bitti && document.readyState === "loading" && hesapSay++ < 400) setTimeout(hesapErken, 25);
+    })();
     var erkenSay = 0;
     (function erken() {
       if (document.getElementById("mainHolder_divDesign") && document.querySelector("footer")) {
@@ -818,5 +903,5 @@
       if (document.readyState === "loading" && erkenSay++ < 400) setTimeout(erken, 25);
     })();
     document.addEventListener("DOMContentLoaded", function () { baslat(); bekleKaldir(); });
-  } else { baslat(); bekleKaldir(); }
+  } else { try { hesapSayfasiErken(); } catch (e) {} baslat(); bekleKaldir(); }
 })();

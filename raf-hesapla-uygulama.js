@@ -3524,5 +3524,7 @@
 })();
 
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", baslat); else baslat();
+  // kök hazırsa sayfanın tamamını beklemeden hemen kur
+  if (document.getElementById("raf-hesapla-uygulama") || document.readyState !== "loading") baslat();
+  else document.addEventListener("DOMContentLoaded", baslat);
 })();

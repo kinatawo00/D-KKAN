@@ -73,7 +73,9 @@ paket = (
     "    kok.innerHTML = " + json.dumps(statik, ensure_ascii=False) + ";\n"
     + "\n".join(betikler) +
     "\n  }\n"
-    "  if (document.readyState === \"loading\") document.addEventListener(\"DOMContentLoaded\", baslat); else baslat();\n"
+    "  // kök hazırsa sayfanın tamamını beklemeden hemen kur\n"
+    "  if (document.getElementById(\"raf-hesapla-uygulama\") || document.readyState !== \"loading\") baslat();\n"
+    "  else document.addEventListener(\"DOMContentLoaded\", baslat);\n"
     "})();\n"
 )
 (d / "raf-hesapla-uygulama.js").write_text(paket, encoding="utf-8")
