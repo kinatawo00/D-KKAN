@@ -1,11 +1,48 @@
-<div id="raf-hesapla-uygulama"><p style="padding:48px 0;text-align:center;color:#777">Raf hesaplayıcı yükleniyor…</p></div>
+<style>#raf-secim{max-width:960px;margin:0 auto;font-family:inherit;color:#1b1b1b;text-align:left}#raf-secim .rs-bas{font-size:26px;font-weight:800;margin:0 0 4px;text-align:center}#raf-secim .rs-alt{font-size:15px;color:#666;margin:0 0 18px;text-align:center}#raf-secim .rs-kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}#raf-secim .rs-kart{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;background:#fff;border:2px solid #e3e3e3;border-radius:14px;cursor:pointer;font:inherit;color:#1b1b1b;text-align:center;text-transform:none;margin:0}#raf-secim .rs-kart:hover{border-color:#e2701f;box-shadow:0 4px 14px rgba(0,0,0,.06)}#raf-secim .rs-kart.on{border-color:#e2701f;background:#fff5ee}#raf-secim .rs-kart svg{width:120px;height:90px;display:block}#raf-secim .rs-kart b{font-size:19px;font-weight:800}#raf-secim .rs-kart span{font-size:13px;color:#666}#raf-secim .rs-ust{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}#raf-secim .rs-geri{font:inherit;cursor:pointer;border:1px solid #cfcfcf;background:#fff;color:#1b1b1b;border-radius:8px;padding:8px 14px;text-transform:none;margin:0}#raf-secim .rs-geri:hover{border-color:#e2701f}#raf-secim .rs-secili{font-weight:700;font-size:17px}#raf-secim [hidden]{display:none!important}#raf-secim .rs-kart.on span{color:#e2701f;font-weight:700}</style>
+<div id="raf-hesapla-uygulama">
+<div id="raf-secim">
+  <h2 class="rs-bas">Kendi Rafını Kendin Hesapla</h2>
+  <p class="rs-alt">Hangi raf sistemini hesaplamak istiyorsunuz?</p>
+  <div class="rs-kartlar">
+    <button type="button" class="rs-kart" data-sec="celik">
+      <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="8" width="5" height="76" fill="#8b96a1"/><rect x="101" y="8" width="5" height="76" fill="#8b96a1"/><g fill="#c9d1d8" stroke="#8b96a1"><rect x="14" y="12" width="92" height="5"/><rect x="14" y="34" width="92" height="5"/><rect x="14" y="56" width="92" height="5"/><rect x="14" y="76" width="92" height="5"/></g></svg>
+      <b>Çelik Raf Hesapla</b>
+      <span>Arşiv, depo ve ev için cıvatalı çelik raflar</span>
+    </button>
+    <button type="button" class="rs-kart" data-sec="rack">
+      <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="12" y="6" width="6" height="78" fill="#2a4fb8"/><rect x="102" y="6" width="6" height="78" fill="#2a4fb8"/><g fill="#f4f5f7" stroke="#cdd2d8"><rect x="18" y="14" width="84" height="5"/><rect x="18" y="44" width="84" height="5"/><rect x="18" y="74" width="84" height="5"/></g><g fill="#e2701f"><rect x="18" y="19" width="84" height="5"/><rect x="18" y="49" width="84" height="5"/><rect x="18" y="79" width="84" height="5"/></g></svg>
+      <b>Hafif Rack Hesapla</b>
+      <span>Travers ve ayaklı, yüksek taşıma kapasiteli raflar</span>
+    </button>
+    <button type="button" class="rs-kart" data-sec="market">
+      <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="4" width="92" height="74" fill="#eceef0"/><rect x="12" y="4" width="4" height="82" fill="#c9ced3"/><rect x="104" y="4" width="4" height="82" fill="#c9ced3"/><g fill="#e2701f"><rect x="16" y="20" width="88" height="4"/><rect x="16" y="38" width="88" height="4"/><rect x="16" y="56" width="88" height="4"/><rect x="16" y="74" width="88" height="10"/></g><g fill="#fff"><rect x="16" y="17" width="88" height="3"/><rect x="16" y="35" width="88" height="3"/><rect x="16" y="53" width="88" height="3"/><rect x="16" y="71" width="88" height="3"/></g></svg>
+      <b>Market Rafı Hesapla</b>
+      <span>Duvar tipi market rafları, köşe birleşimli oda planı</span>
+    </button>
+    <button type="button" class="rs-kart" data-sec="magaza">
+      <svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="84" width="100" height="3" fill="#cfcfcf"/><rect x="104" y="4" width="4" height="80" fill="#bbb"/><g fill="#1f2023"><rect x="30" y="8" width="5" height="76"/><rect x="35" y="12" width="69" height="4"/><rect x="35" y="62" width="69" height="4"/><rect x="72" y="8" width="5" height="76"/></g><g fill="#8a9097"><rect x="31.5" y="14" width="1" height="3"/><rect x="31.5" y="24" width="1" height="3"/><rect x="31.5" y="34" width="1" height="3"/><rect x="31.5" y="44" width="1" height="3"/><rect x="31.5" y="54" width="1" height="3"/><rect x="31.5" y="70" width="1" height="3"/><rect x="73.5" y="14" width="1" height="3"/><rect x="73.5" y="24" width="1" height="3"/><rect x="73.5" y="34" width="1" height="3"/><rect x="73.5" y="44" width="1" height="3"/><rect x="73.5" y="54" width="1" height="3"/><rect x="73.5" y="70" width="1" height="3"/></g></svg>
+      <b>Mağaza Sistemleri</b>
+      <span>Bayan ve erkek giyim mağazaları için F dikme ve duvar sistemleri</span>
+    </button>
+  </div>
+</div>
+</div>
 <script>
 (function () {
-  var DEPO = "kinatawo00/D-KKAN", DAL = "ccr-0392e0ab-f5pjug", k = null;
-  try { k = JSON.parse(localStorage.getItem("acarRafSurum") || "null"); } catch (e) {}
-  var v = k && /^[0-9a-f]{40}$/.test(k.s) ? k.s : DAL;
-  var s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/gh/" + DEPO + "@" + v + "/raf-hesapla-uygulama.js" + (v === DAL ? "?v=" + Math.floor(Date.now() / 600000) : "");
-  document.head.appendChild(s);
+  var kok = document.getElementById("raf-hesapla-uygulama");
+  var H = { celik: "celik-raf", rack: "hafif-rack", market: "market-rafi", magaza: "magaza-sistemleri" };
+  kok.addEventListener("click", function (e) {
+    if (kok.dataset.ok) return;
+    var k = e.target.closest && e.target.closest("[data-sec]");
+    if (!k) return;
+    try { history.replaceState(null, "", "#" + H[k.getAttribute("data-sec")]); } catch (x) {}
+    [].forEach.call(kok.querySelectorAll(".rs-kart"), function (b) { b.classList.toggle("on", b === k); });
+    var s = k.querySelector("span"); if (s) s.textContent = "Hazırlanıyor…";
+  });
+  var DEPO = "kinatawo00/D-KKAN", DAL = "ccr-0392e0ab-f5pjug", v = DAL;
+  try { var c = JSON.parse(localStorage.getItem("acarRafSurum") || "null"); if (c && /^[0-9a-f]{40}$/.test(c.s)) v = c.s; } catch (e) {}
+  var b = document.createElement("script");
+  b.src = "https://cdn.jsdelivr.net/gh/" + DEPO + "@" + v + "/raf-hesapla-uygulama.js" + (v === DAL ? "?v=" + Math.floor(Date.now() / 600000) : "");
+  document.head.appendChild(b);
 })();
 </script>

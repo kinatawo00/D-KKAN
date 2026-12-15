@@ -134,3 +134,37 @@ if shutil.which("node"):
         raise SystemExit("site-geneli.js sözdizimi hatası:\n" + sonuc.stderr)
 print("raf-hesapla-uygulama.js oluşturuldu (" + str(len(paket.encode("utf-8"))) + " bayt) ve raf-hesapla.js yükleyicisi yazıldı")
 
+
+# ---- /raf-hesaplama sayfa içeriği (Ticimax > Sayfa Yönetimi) ----
+# Seçim kartları ve stilleri sayfanın HTML'inde hazır gelir (anında görünür); hesaplayıcı arka planda yüklenir.
+# Yüklenmeden tıklanan kart adres çubuğuna (#celik-raf gibi) yazılır, hesaplayıcı gelince doğrudan o bölümü açar.
+_secim = (d / "secim-ekrani.html").read_text(encoding="utf-8")
+_kartlar = _secim[_secim.index('<div id="raf-secim">'):_secim.index('  <div class="rs-ust"')].rstrip() + "\n</div>"
+_css_blok = _secim[_secim.index("st.textContent ="):_secim.index("document.head.appendChild(st)")]
+_css = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', _css_blok))
+sayfa_icerik = (
+    "<style>" + _css + "#raf-secim .rs-kart.on span{color:#e2701f;font-weight:700}</style>\n"
+    '<div id="raf-hesapla-uygulama">\n' + _kartlar + "\n</div>\n"
+    "<script>\n"
+    "(function () {\n"
+    '  var kok = document.getElementById("raf-hesapla-uygulama");\n'
+    '  var H = { celik: "celik-raf", rack: "hafif-rack", market: "market-rafi", magaza: "magaza-sistemleri" };\n'
+    '  kok.addEventListener("click", function (e) {\n'
+    "    if (kok.dataset.ok) return;\n"
+    '    var k = e.target.closest && e.target.closest("[data-sec]");\n'
+    "    if (!k) return;\n"
+    '    try { history.replaceState(null, "", "#" + H[k.getAttribute("data-sec")]); } catch (x) {}\n'
+    '    [].forEach.call(kok.querySelectorAll(".rs-kart"), function (b) { b.classList.toggle("on", b === k); });\n'
+    '    var s = k.querySelector("span"); if (s) s.textContent = "Hazırlanıyor…";\n'
+    "  });\n"
+    '  var DEPO = "kinatawo00/D-KKAN", DAL = "ccr-0392e0ab-f5pjug", v = DAL;\n'
+    '  try { var c = JSON.parse(localStorage.getItem("acarRafSurum") || "null"); if (c && /^[0-9a-f]{40}$/.test(c.s)) v = c.s; } catch (e) {}\n'
+    '  var b = document.createElement("script");\n'
+    '  b.src = "https://cdn.jsdelivr.net/gh/" + DEPO + "@" + v + "/raf-hesapla-uygulama.js" + (v === DAL ? "?v=" + Math.floor(Date.now() / 600000) : "");\n'
+    "  document.head.appendChild(b);\n"
+    "})();\n"
+    "</script>\n"
+)
+assert not re.findall(r"[0-9]'", sayfa_icerik), "sayfa içeriğinde rakam + kesme işareti var"
+(d / "panel-kodlari" / "raf-hesaplama-sayfa-icerigi.txt").write_text(sayfa_icerik, encoding="utf-8")
+print("panel-kodlari/raf-hesaplama-sayfa-icerigi.txt yazıldı (%d bayt)" % len(sayfa_icerik.encode("utf-8")))
