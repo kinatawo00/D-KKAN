@@ -35,6 +35,7 @@
 <script>
 (function () {
   var kok = document.getElementById("raf-hesapla-uygulama");
+  if (!kok.dataset.ok) { kok.dataset.ok = "s"; kok.dataset.v = "29955706"; }
   var H = { celik: "celik-raf", rack: "hafif-rack", market: "market-rafi", magaza: "magaza-sistemleri" };
   kok.addEventListener("click", function (e) {
     if (kok.dataset.ok !== "s") return;

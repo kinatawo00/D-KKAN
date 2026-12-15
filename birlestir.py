@@ -162,6 +162,7 @@ sayfa_icerik = (
     "<script>\n"
     "(function () {\n"
     '  var kok = document.getElementById("raf-hesapla-uygulama");\n'
+    '  if (!kok.dataset.ok) { kok.dataset.ok = "s"; kok.dataset.v = "' + str(DAMGA) + '"; }\n'
     '  var H = { celik: "celik-raf", rack: "hafif-rack", market: "market-rafi", magaza: "magaza-sistemleri" };\n'
     '  kok.addEventListener("click", function (e) {\n'
     '    if (kok.dataset.ok !== "s") return;\n'
