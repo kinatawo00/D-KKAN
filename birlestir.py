@@ -143,7 +143,7 @@ _kartlar = _secim[_secim.index('<div id="raf-secim">'):_secim.index('  <div clas
 _css_blok = _secim[_secim.index("st.textContent ="):_secim.index("document.head.appendChild(st)")]
 _css = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', _css_blok))
 sayfa_icerik = (
-    "<style>" + _css + "#raf-secim .rs-kart.on span{color:#e2701f;font-weight:700}</style>\n"
+    "<style>" + _css + "</style>\n"
     '<div id="raf-hesapla-uygulama">\n' + _kartlar + "\n</div>\n"
     "<script>\n"
     "(function () {\n"
@@ -155,7 +155,7 @@ sayfa_icerik = (
     "    if (!k) return;\n"
     '    try { history.replaceState(null, "", "#" + H[k.getAttribute("data-sec")]); } catch (x) {}\n'
     '    [].forEach.call(kok.querySelectorAll(".rs-kart"), function (b) { b.classList.toggle("on", b === k); });\n'
-    '    var s = k.querySelector("span"); if (s) s.textContent = "Hazırlanıyor…";\n'
+    '    var s = k.querySelector(".rs-cta span"); if (s) s.textContent = "Hazırlanıyor…";\n'
     "  });\n"
     '  var DEPO = "kinatawo00/D-KKAN", DAL = "ccr-0392e0ab-f5pjug", v = DAL;\n'
     '  try { var c = JSON.parse(localStorage.getItem("acarRafSurum") || "null"); if (c && /^[0-9a-f]{40}$/.test(c.s)) v = c.s; } catch (e) {}\n'
