@@ -63,13 +63,28 @@ import json
 
 statik = re.sub(r"<script>[\s\S]*?</script>", "", kod).strip()
 betikler = re.findall(r"<script>([\s\S]*?)</script>", kod)
+# Sürüm damgası: içerik değiştiğinde artar. Sayfadaki sabit içerik (data-v) bundan yeni ise
+# önbellekteki eski uygulama sayfayı ezmez; sabit içerik en yeni uygulamayı ?v=damga ile yükler.
+import hashlib, time
+_ozet = hashlib.sha1((statik + "".join(betikler)).encode("utf-8")).hexdigest()
+_sf = d / "surum.json"
+try: _kayit = json.loads(_sf.read_text(encoding="utf-8"))
+except Exception: _kayit = {}
+if _kayit.get("ozet") != _ozet:
+    _kayit = {"ozet": _ozet, "damga": int(time.time() // 60)}
+    _sf.write_text(json.dumps(_kayit) + "\n", encoding="utf-8")
+DAMGA = _kayit["damga"]
 paket = (
     "/* Kendi Rafını Kendin Hesapla - acarraf.com (birlestir.py ile üretilir, elle düzenlemeyin) */\n"
     "(function () {\n"
     "  function baslat() {\n"
     "    var kok = document.getElementById(\"raf-hesapla-uygulama\");\n"
-    "    if (!kok || kok.dataset.ok) return;\n"
+    "    if (!kok) return;\n"
+    "    var ok = kok.dataset.ok;\n"
+    "    if (ok && ok !== \"s\") return;\n"
+    "    if (ok === \"s\" && +kok.dataset.v > " + str(DAMGA) + ") return; // sayfa daha yeni: eski uygulama dokunmaz\n"
     "    kok.dataset.ok = \"1\";\n"
+    "    kok.dataset.v = \"" + str(DAMGA) + "\";\n"
     "    kok.innerHTML = " + json.dumps(statik, ensure_ascii=False) + ";\n"
     + "\n".join(betikler) +
     "\n  }\n"
@@ -143,24 +158,21 @@ _kartlar = _secim[_secim.index('<div id="raf-secim">'):_secim.index('  <div clas
 _css_blok = _secim[_secim.index("st.textContent ="):_secim.index("document.head.appendChild(st)")]
 _css = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', _css_blok))
 sayfa_icerik = (
-    "<style>" + _css + "</style>\n"
-    '<div id="raf-hesapla-uygulama">\n' + _kartlar + "\n</div>\n"
+    '<div id="raf-hesapla-uygulama" data-ok="s" data-v="' + str(DAMGA) + '">\n<style>' + _css + "</style>\n" + _kartlar + "\n</div>\n"
     "<script>\n"
     "(function () {\n"
     '  var kok = document.getElementById("raf-hesapla-uygulama");\n'
     '  var H = { celik: "celik-raf", rack: "hafif-rack", market: "market-rafi", magaza: "magaza-sistemleri" };\n'
     '  kok.addEventListener("click", function (e) {\n'
-    "    if (kok.dataset.ok) return;\n"
+    '    if (kok.dataset.ok !== "s") return;\n'
     '    var k = e.target.closest && e.target.closest("[data-sec]");\n'
     "    if (!k) return;\n"
     '    try { history.replaceState(null, "", "#" + H[k.getAttribute("data-sec")]); } catch (x) {}\n'
     '    [].forEach.call(kok.querySelectorAll(".rs-kart"), function (b) { b.classList.toggle("on", b === k); });\n'
     '    var s = k.querySelector(".rs-cta span"); if (s) s.textContent = "Hazırlanıyor…";\n'
     "  });\n"
-    '  var DEPO = "kinatawo00/D-KKAN", DAL = "ccr-0392e0ab-f5pjug", v = DAL;\n'
-    '  try { var c = JSON.parse(localStorage.getItem("acarRafSurum") || "null"); if (c && /^[0-9a-f]{40}$/.test(c.s)) v = c.s; } catch (e) {}\n'
     '  var b = document.createElement("script");\n'
-    '  b.src = "https://cdn.jsdelivr.net/gh/" + DEPO + "@" + v + "/raf-hesapla-uygulama.js" + (v === DAL ? "?v=" + Math.floor(Date.now() / 600000) : "");\n'
+    '  b.src = "https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/raf-hesapla-uygulama.js?v=' + str(DAMGA) + '";\n'
     "  document.head.appendChild(b);\n"
     "})();\n"
     "</script>\n"
