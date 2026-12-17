@@ -628,6 +628,61 @@
     svg.innerHTML = s;
   }
 
+  // ---- orta stand ön görünüşü (çift yüzlü; arka yüz aynıdır)
+  function cizOrta(svg, e, j) {
+    var od = ortaDizi(e), id = "o" + j, rk = RK(), et = ET(), ek = etKenar(), pa = AYAR.ayakPayi, pw = AYAR.ayakCizimGenisligi;
+    var W = Math.max(kaplanan(od.a), 60), D = (+e.d || 80) / 2, D0 = OS.tabanDerinligi[e.d] || D, Dr = OS.rafDerinligi[e.d] || D - 10, H = OS.yukseklik;
+    var kx = 0.55, ky = 0.38, fs = Math.max(10, Math.min(Math.max(W, 300), 700) / 28);
+    var L0 = fs * 2.6, T = D * ky + fs * 1.2, floor = T + H, s = "";
+    function pr(x, h, z) { return [L0 + x + (D - z) * kx, floor - h - (D - z) * ky]; }
+    s += "<defs>" +
+      '<linearGradient id="mk-ga' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + rk.a1 + '"/><stop offset=".5" stop-color="' + rk.a2 + '"/><stop offset="1" stop-color="' + rk.a3 + '"/></linearGradient>' +
+      '<linearGradient id="mk-gr' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + rk.raf1 + '"/><stop offset="1" stop-color="' + rk.raf2 + '"/></linearGradient>' +
+      "</defs>";
+    s += poly([pr(-10, 0, D + 8), pr(W + 10, 0, D + 8), pr(W + 10, 0, -8), pr(-10, 0, -8)], "#e9e5df");
+    var tabanH = 14, rafSay = OS.rafSayisi + (+e.ek || 0), raflarH = [];
+    for (var q0 = 0; q0 < rafSay; q0++) raflarH.push(rafSay === 1 ? 90 : 45 + (H - 30 - 45) * q0 / (rafSay - 1));
+    var uniteler = [], x = 0;
+    od.seq.forEach(function (g) { uniteler.push({ x: x + pa, g: g }); x += g + pa; });
+    var ayaklar = od.ayak.map(function (ax) { return Math.max(0, Math.min(W - pw, ax + pa / 2 - pw / 2)); });
+    // orta perde (iki yüzü ayıran pano) ve üst başlık
+    uniteler.forEach(function (u) {
+      s += poly([pr(u.x, tabanH, 0), pr(u.x + u.g, tabanH, 0), pr(u.x + u.g, H - 4, 0), pr(u.x, H - 4, 0)], rk.perde);
+      for (var q = 1; q < 4; q++) {
+        var hh = tabanH + (H - 4 - tabanH) * q / 4, p1 = pr(u.x, hh, 0), p2 = pr(u.x + u.g, hh, 0);
+        s += line(p1[0], p1[1], p2[0], p2[1], rk.cizgi, 0.8);
+      }
+    });
+    // ayaklar: ters T (taban iki yüze de uzanır)
+    ayaklar.forEach(function (ax) {
+      var t0 = pr(ax, H, 0);
+      s += rect(t0[0], t0[1], pw, H, "url(#mk-ga" + id + ")", ' stroke="' + rk.kenar + '" stroke-width=".4"');
+      for (var hh = 18; hh < H - 4; hh += 5) { var hp = pr(ax, hh, 0); s += rect(hp[0] + 0.9, hp[1] - 2.6, 1.2, 2.6, rk.delik, ' rx=".4"'); }
+      s += poly([pr(ax, 0, 0), pr(ax, 0, D0), pr(ax, tabanH, D0), pr(ax, tabanH, 0)], rk.raf2, ' stroke="' + rk.kenar + '" stroke-width=".5"');
+      var ay = pr(ax + pw / 2, 0, D0 - 3); s += rect(ay[0] - 2, ay[1] - 1, 4, 2.2, "#2b2f33", ' rx=".6"');
+    });
+    uniteler.forEach(function (u) {
+      var x0 = u.x, x1 = u.x + u.g;
+      s += poly([pr(x0, tabanH, D0), pr(x1, tabanH, D0), pr(x1, tabanH, 0), pr(x0, tabanH, 0)], "url(#mk-gr" + id + ")", ' stroke="' + rk.kenar + '" stroke-width=".5"');
+      s += poly([pr(x0, 0, D0), pr(x1, 0, D0), pr(x1, tabanH, D0), pr(x0, tabanH, D0)], et, ek);
+      raflarH.forEach(function (hh) {
+        s += poly([pr(x0, hh, Dr), pr(x1, hh, Dr), pr(x1, hh, 0), pr(x0, hh, 0)], "url(#mk-gr" + id + ")", ' stroke="' + rk.kenar + '" stroke-width=".5"');
+        s += poly([pr(x0, hh, Dr), pr(x1, hh, Dr), pr(x1, hh - 5, Dr + 1), pr(x0, hh - 5, Dr + 1)], et, ek);
+      });
+    });
+    var dimY = floor + fs * 1.6;
+    uniteler.forEach(function (u) { s += yazi(pr(u.x + u.g / 2, 0, D)[0], dimY, u.g, fs, "#1b1b1b", ' text-anchor="middle" font-weight="700"'); });
+    var dy2 = dimY + fs * 0.9, z0 = pr(0, 0, D)[0], z1 = pr(W, 0, D)[0];
+    s += line(z0, dy2, z1, dy2, "#999", r1(fs / 14));
+    s += yazi((z0 + z1) / 2, dy2 + fs * 1.05, (j + 1) + ". orta stand · ön yüz (arka yüz aynı) · " + cm(W) + " cm", fs * 0.8, "#666", ' text-anchor="middle"');
+    var hx = fs * 1.6, ht = pr(0, H, D)[1];
+    s += line(hx, ht, hx, floor, "#e2701f", r1(fs / 10));
+    s += yazi(hx - fs * 0.35, (ht + floor) / 2, H + " cm", fs * 0.85, "#e2701f", ' text-anchor="middle" font-weight="700" transform="rotate(-90 ' + r1(hx - fs * 0.35) + " " + r1((ht + floor) / 2) + ')"');
+    if (!uniteler.length) s += yazi(pr(W / 2, H / 2, 0)[0], pr(W / 2, H / 2, 0)[1], "ünite yok", fs, "#999", ' text-anchor="middle"');
+    svg.setAttribute("viewBox", "0 " + r1(T - D * ky - fs) + " " + r1(L0 + W + D * kx + fs * 2) + " " + r1(dy2 + fs * 1.6 - (T - D * ky - fs)));
+    svg.innerHTML = s;
+  }
+
   // ---- giriş alanları
   function sec(i, f, arr, suf, val) {
     return '<select data-dw="' + i + '" data-f="' + f + '">' + arr.map(function (v) { return '<option value="' + v + '"' + (v === val ? " selected" : "") + ">" + v + suf + "</option>"; }).join("") + "</select>";
@@ -711,7 +766,8 @@
     }).join("") + S.orta.map(function (e, j) {
       if (e.tip !== "orta") return "";
       var od = ortaDizi(e), uz = +e.l || 0, kul = kaplanan(od.a), kalan = uz - kul;
-      var html = '<div class="mk-dv"><div class="mk-dh"><h4>' + (j + 1) + ". Orta stand · " + cm(uz) + " cm · " + e.d + " cm derinlik (çift yüzlü)</h4><span>" + (e.sigmaz ? "hesaba katılmadı" : od.n + " ünite") + "</span></div>";
+      var html = '<div class="mk-dv"><div class="mk-dh"><h4>' + (j + 1) + ". Orta stand · " + cm(uz) + " cm · " + e.d + " cm derinlik (çift yüzlü)</h4><span>" + (e.sigmaz ? "hesaba katılmadı" : od.n + " ünite") + "</span></div>" +
+        (e.sigmaz ? "" : '<div class="mk-cz"><svg data-osvg="' + j + '" role="img" aria-label="' + (j + 1) + '. orta stand yerleşimi"></svg></div>');
       if (e.sigmaz) return html + '<p class="mk-n mk-w">Bu orta stand odaya sığmıyor; uzunluğunu, yönünü ya da duvar raflarını değiştirin.</p></div>';
       html += '<div class="mk-u">' + G.map(function (g) {
         return '<div><div><div class="w">' + g + ' cm ünite</div><div class="c">' + od.a[g] + ' adet</div></div><div class="b"><button type="button" data-oi="' + j + '" data-g="' + g + '" data-d="-1">−</button><button type="button" data-oi="' + j + '" data-g="' + g + '" data-d="1">+</button></div></div>';
@@ -720,6 +776,7 @@
         (kalan >= 0 ? "Boşluk: <b>" + cm(kalan) + " cm</b>" : '<span class="mk-w">Ayrılan uzunluğu ' + cm(-kalan) + " cm aşıyor; plan kurulum uzunluğuna göre çizildi.</span>") + "</p></div>";
     }).join("");
     yer.forEach(function (y, i) { ciz(ws.querySelector('[data-svg="' + i + '"]'), y, i, i); });
+    S.orta.forEach(function (e, j) { var sv = ws.querySelector('[data-osvg="' + j + '"]'); if (sv) cizOrta(sv, e, j); });
 
     var b = toplam(yer);
     $("mk-s1").textContent = b.unite; $("mk-s2").textContent = b.ayak; $("mk-s3").textContent = b.raf; $("mk-s4").textContent = b.kose;
