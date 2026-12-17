@@ -1694,6 +1694,12 @@
       ortaUniteFiyati: 6000,               // orta reyon (çift yüzlü) ünitesi (KDV dahil)
       rafYuksekligi: 55                    // taban üstündeki tek rafın yüksekliği (çizim)
     },
+    // Gizli oda (kapı ünitesi): delikli panelden kapı; üstünde yalnızca 1 raf. Duvarda diğer ünitelerle birlikte dizilir.
+    kapiUnitesi: {
+      uniteFiyati: 4500,                   // KDV dahil
+      rafYuksekligi: 180,                  // kapının üstündeki rafın yüksekliği (çizim)
+      kapiYuksekligi: 176                  // delikli panel kapının yüksekliği (çizim)
+    },
     ayriDuvarAraligi: 120,                 // "ayrı ayrı tek duvarlar" planında duvarlar arası boşluk (cm)
     // Yerleşim "Az boşluklu": en az boşluktan en fazla bu kadar (cm) fazla boşluk bırakan dizilimler içinden en ucuzu
     fiyatPayi: 15,
@@ -1846,7 +1852,7 @@
     G.forEach(function (g) { say[g] = 0; });
     l.forEach(function (u) { if (say[u.g] != null) say[u.g]++; });
     G.forEach(function (g) { fazla[g] = Math.max(0, say[g] - a[g]); });
-    for (var k = l.length - 1; k >= 0; k--) { var u = l[k]; if (say[u.g] == null) continue; if (fazla[u.g]) { fazla[u.g]--; continue; } y.unshift({ g: u.g, h: !!u.h }); }
+    for (var k = l.length - 1; k >= 0; k--) { var u = l[k]; if (say[u.g] == null) continue; if (fazla[u.g]) { fazla[u.g]--; continue; } y.unshift({ g: u.g, h: !!u.h, kp: !!u.kp }); }
     G.forEach(function (g) {
       var var_ = y.filter(function (u) { return u.g === g; }).length;
       for (; var_ < a[g]; var_++) {
@@ -1857,6 +1863,7 @@
     return y;
   }
   function hSay(l) { return l.filter(function (u) { return u.h; }).length; }
+  function kSay(l) { return l.filter(function (u) { return u.kp; }).length; }
 
   var S = {
     m: "az", duzen: 2, ekstra: 0, renk: "beyaz", etiket: "turuncu",
@@ -2041,7 +2048,7 @@
     var x = sonaYasla ? p.son - uzun : p.bas, uniteler = [], ayaklar = [];
     if (seq.length) {
       ayaklar.push(x);
-      seq.forEach(function (su, k) { uniteler.push({ x: x + pw / 2, g: su.g, h: su.h, k: k }); x += su.g + pw; ayaklar.push(x); });
+      seq.forEach(function (su, k) { uniteler.push({ x: x + pw / 2, g: su.g, h: su.h, kp: su.kp, k: k }); x += su.g + pw; ayaklar.push(x); });
     }
     return { uniteler: uniteler, ayaklar: ayaklar, son: x };
   }
@@ -2086,22 +2093,28 @@
 
   function toplam(yer, mod) {
     var tot = { n: 0, kose: 0, dagilim: {}, h: 0, hdag: {} };
-    yer.forEach(function (y) { y.forEach(function (p) { (p.u || []).forEach(function (u) { if (u.h) { tot.h++; tot.hdag[u.g] = (tot.hdag[u.g] || 0) + 1; } }); }); });
+    tot.kp = 0; tot.kdag = {};
+    yer.forEach(function (y) { y.forEach(function (p) { (p.u || []).forEach(function (u) {
+      if (u.h) { tot.h++; tot.hdag[u.g] = (tot.hdag[u.g] || 0) + 1; }
+      if (u.kp) { tot.kp++; tot.kdag[u.g] = (tot.kdag[u.g] || 0) + 1; }
+    }); }); });
     yer.forEach(function (y) { y.forEach(function (p) { G.forEach(function (g) { if (p.a[g]) { tot.n += p.a[g]; tot.dagilim[g] = (tot.dagilim[g] || 0) + p.a[g]; } }); }); });
     for (var k = 0; k < S.duzen; k++) if (koseRafli(k)) tot.kose++;
     tot.unite = tot.n + tot.kose;
-    var mU = tot.unite - tot.h;   // market rafı üniteleri (köşe dahil)
+    var mU = tot.unite - tot.h - tot.kp;   // market rafı üniteleri (köşe dahil)
     tot.sonAyak = tot.unite ? diziSayisi(yer) : 0;
     tot.ayak = tot.unite + tot.sonAyak;
-    tot.raf = mU * (1 + AYAR.ustRafSayisi + S.ekstra) + tot.h * 2;
+    tot.raf = mU * (1 + AYAR.ustRafSayisi + S.ekstra) + tot.h * 2 + tot.kp;
     tot.ekstraRaf = mU * S.ekstra;
-    var dag = G.filter(function (g) { return tot.dagilim[g] - (tot.hdag[g] || 0); }).map(function (g) { return (tot.dagilim[g] - (tot.hdag[g] || 0)) + " × " + g + " cm"; });
+    var mAd = function (g) { return tot.dagilim[g] - (tot.hdag[g] || 0) - (tot.kdag[g] || 0); };
+    var dag = G.filter(function (g) { return mAd(g); }).map(function (g) { return mAd(g) + " × " + g + " cm"; });
     if (tot.kose) dag.push(tot.kose + " köşe ünitesi");
     var kalem = [];
     if (mU) kalem.push({ ad: "Market rafı ünitesi", not: dag.join(", ") + "<br>Her ünitede: 1 ayak, 1 taban raf, " + AYAR.ustRafSayisi + " raf, " + AYAR.perdeSayisi + " perde, " + AYAR.kolSayisi + " raf kolu", adet: mU, fiyat: AYAR.uniteFiyati });
     if (tot.h) kalem.push({ ad: "Hırdavat reyonu ünitesi", not: G.filter(function (g) { return tot.hdag[g]; }).map(function (g) { return tot.hdag[g] + " × " + g + " cm"; }).join(", ") + "<br>Her ünitede: 1 ayak, delikli panel, 1 taban raf + 1 raf (ekstra raf eklenmez)", adet: tot.h, fiyat: AYAR.hirdavat.uniteFiyati });
+    if (tot.kp) kalem.push({ ad: "Gizli oda (kapı ünitesi)", not: G.filter(function (g) { return tot.kdag[g]; }).map(function (g) { return tot.kdag[g] + " × " + g + " cm"; }).join(", ") + "<br>Delikli panelden kapı, üstünde 1 raf; yan ünitelerle birlikte kurulur", adet: tot.kp, fiyat: AYAR.kapiUnitesi.uniteFiyati });
     if (tot.sonAyak) kalem.push({ ad: "Son ayak", not: "Raf dizisinin sonuna takılan ayak", adet: tot.sonAyak, fiyat: AYAR.sonAyakFiyati });
-    if (tot.ekstraRaf) kalem.push({ ad: "Ekstra raf", not: "Her market rafı ünitesine " + S.ekstra + " adet (köşe üniteleri dahil" + (tot.h ? ", hırdavat reyonları hariç" : "") + ")", adet: tot.ekstraRaf, fiyat: AYAR.ekstraRafFiyati });
+    if (tot.ekstraRaf) kalem.push({ ad: "Ekstra raf", not: "Her market rafı ünitesine " + S.ekstra + " adet (köşe üniteleri dahil" + (tot.h || tot.kp ? ", hırdavat reyonu ve kapı üniteleri hariç" : "") + ")", adet: tot.ekstraRaf, fiyat: AYAR.ekstraRafFiyati });
     // orta reyonlar
     var os = { n: 0, h: 0, dizi: 0, ek: 0, dag: {}, hdag: {}, der: {} };
     OG().forEach(function (e) {
@@ -2246,11 +2259,27 @@
     });
     return s;
   }
+  // gizli oda kapısı: altta delikli panel kapı (çerçeveli, menteşeli), üstte düz perde
+  function kapiPanel(pr, x0, x1, H, id, rk) {
+    var KU = AYAR.kapiUnitesi, kh = KU.kapiYuksekligi, s = "";
+    s += poly([pr(x0, kh, 0), pr(x1, kh, 0), pr(x1, H - 8, 0), pr(x0, H - 8, 0)], rk.perde, ' stroke="' + rk.cizgi + '" stroke-width=".6"');
+    s += poly([pr(x0 + 1, 1, 0), pr(x1 - 1, 1, 0), pr(x1 - 1, kh, 0), pr(x0 + 1, kh, 0)], rk.perde, ' stroke="' + rk.kenar + '" stroke-width="1.6"');
+    s += poly([pr(x0 + 4, 4, 0), pr(x1 - 4, 4, 0), pr(x1 - 4, kh - 3, 0), pr(x0 + 4, kh - 3, 0)], "url(#mk-dl" + id + ")");
+    for (var q = 1; q < 4; q++) { var hh = kh * q / 4, a = pr(x0 + 1, hh, 0), b = pr(x1 - 1, hh, 0); s += line(a[0], a[1], b[0], b[1], rk.cizgi, 0.6); }
+    [30, kh - 30].forEach(function (hh) { var m = pr(x0 + 1.5, hh, 0); s += rect(m[0] - 1, m[1] - 4, 2.4, 8, rk.kenar); });   // menteşeler
+    var k1 = pr(x1 - 6, 95, 0); s += rect(k1[0] - 1, k1[1] - 5, 2.4, 10, "#7a8188", ' rx="1"');   // kilit / tutamak
+    for (var h = 40; h < kh - 15; h += 34) [0.3, 0.7].forEach(function (f) {
+      var x = x0 + (x1 - x0) * f, p0 = pr(x, h, 0), p1 = pr(x, h - 1, 14), p2 = pr(x, h + 3, 14);
+      s += line(p0[0], p0[1], p1[0], p1[1], "#8f969d", 1.1) + line(p1[0], p1[1], p2[0], p2[1], "#8f969d", 1.1);
+    });
+    return s;
+  }
   // üniteye tıklama / basılı tutma alanları ve tür etiketi
   function uniteDokun(uniteler, anahtar, pr, H, D, fs) {
     var s = "";
     uniteler.forEach(function (u) {
-      var a0 = pr(u.x, H, D), a1 = pr(u.x + u.g, 0, 0), ad = u.h ? "Hırdavat reyonu" : "Market rafı";
+      var a0 = pr(u.x, H, D), a1 = pr(u.x + u.g, 0, 0), ad = u.kp ? "Gizli oda (kapı ünitesi)" : u.h ? "Hırdavat reyonu" : "Market rafı";
+      if (u.kp) { var tk = pr(u.x + u.g / 2, H - 2, 0); s += yazi(tk[0], tk[1] - fs * 0.25, "GİZLİ ODA", fs * 0.55, "#2b6cb0", ' text-anchor="middle" font-weight="700" letter-spacing=".5"'); }
       if (u.h) { var t = pr(u.x + u.g / 2, H - 2, 0); s += yazi(t[0], t[1] - fs * 0.25, "HIRDAVAT", fs * 0.55, "#e2701f", ' text-anchor="middle" font-weight="700" letter-spacing=".5"'); }
       s += '<rect class="mk-hit" data-k="' + anahtar(u) + '" data-u="' + u.k + '" x="' + r1(a0[0]) + '" y="' + r1(a0[1]) + '" width="' + r1(a1[0] - a0[0]) + '" height="' + r1(a1[1] - a0[1]) + '" fill="#e2701f" fill-opacity="0" rx="4"><title>' + u.g + " cm · " + ad + " (değiştirmek için tıklayın, taşımak için basılı tutup sürükleyin)</title></rect>";
     });
@@ -2296,6 +2325,7 @@
     for (var q0 = 0; q0 < rafSay; q0++) raflarH.push(rafSay === 1 ? 110 : 50 + (180 - 50) * q0 / (rafSay - 1));
     uniteler.forEach(function (u) {
       if (u.h) { s += hirdavatPanel(pr, u.x, u.x + u.g, tabanH, H - 8, 0, id, rk); return; }
+      if (u.kp) { s += kapiPanel(pr, u.x, u.x + u.g, H, id, rk); return; }
       s += poly([pr(u.x, tabanH, 0), pr(u.x + u.g, tabanH, 0), pr(u.x + u.g, H - 8, 0), pr(u.x, H - 8, 0)], rk.perde);
       for (var q = 1; q < AYAR.perdeSayisi; q++) {
         var hh = tabanH + (H - 8 - tabanH) * q / AYAR.perdeSayisi, p1 = pr(u.x, hh, 0), p2 = pr(u.x + u.g, hh, 0);
@@ -2311,9 +2341,11 @@
     });
     uniteler.forEach(function (u) {
       var x0 = u.x, x1 = u.x + u.g;
-      s += poly([pr(x0, tabanH, D0), pr(x1, tabanH, D0), pr(x1, tabanH, 0), pr(x0, tabanH, 0)], "url(#mk-gr" + id + ")", ' stroke="' + rk.kenar + '" stroke-width=".5"');
-      s += poly([pr(x0, 0, D0), pr(x1, 0, D0), pr(x1, tabanH, D0), pr(x0, tabanH, D0)], et, ek);
-      (u.h ? [AYAR.hirdavat.rafYuksekligi] : raflarH).forEach(function (hh) {
+      if (!u.kp) {
+        s += poly([pr(x0, tabanH, D0), pr(x1, tabanH, D0), pr(x1, tabanH, 0), pr(x0, tabanH, 0)], "url(#mk-gr" + id + ")", ' stroke="' + rk.kenar + '" stroke-width=".5"');
+        s += poly([pr(x0, 0, D0), pr(x1, 0, D0), pr(x1, tabanH, D0), pr(x0, tabanH, D0)], et, ek);
+      }
+      (u.kp ? [AYAR.kapiUnitesi.rafYuksekligi] : u.h ? [AYAR.hirdavat.rafYuksekligi] : raflarH).forEach(function (hh) {
         s += poly([pr(x0, hh, Dr), pr(x1, hh, Dr), pr(x1, hh, 0), pr(x0, hh, 0)], "url(#mk-gr" + id + ")", ' stroke="' + rk.kenar + '" stroke-width=".5"');
         s += poly([pr(x0, hh, Dr), pr(x1, hh, Dr), pr(x1, hh - 5, Dr + 1), pr(x0, hh - 5, Dr + 1)], et, ek);
       });
@@ -2494,7 +2526,7 @@
       var html = '<div class="mk-dv"><div class="mk-dh"><h4>' + (i + 1) + ". Duvar · " + cm(d.w) + " cm · " + d.d + " cm ayak" + (S.kapi.duvar === i ? " · kapı " + cm(S.kapi.g) + " cm" : "") + "</h4><span>" + o.n + " ünite</span></div>" +
         '<div class="mk-cz"><svg data-svg="' + i + '" role="img" aria-label="' + (i + 1) + '. duvar market rafı yerleşimi"></svg></div>';
       if (!y.length) html += '<p class="mk-n mk-w">Bu duvarda raf kurulacak alan kalmadı.</p>';
-      else html += '<p class="mk-n">Bir üniteyi <b>hırdavat reyonuna</b> çevirmek için çizimde üniteye tıklayın. Yerini değiştirmek için üzerine basılı tutup sürükleyin.</p>';
+      else html += '<p class="mk-n">Bir üniteyi <b>hırdavat reyonuna</b> ya da <b>gizli odaya (kapı ünitesi)</b> çevirmek için çizimde üniteye tıklayın. Yerini değiştirmek için üzerine basılı tutup sürükleyin.</p>';
       y.forEach(function (p, pi) {
         var uz = p.son - p.bas, kul = kaplanan(p.a), kalan = uz - kul;
         if (y.length > 1 || p.ad) html += '<div class="mk-pb">' + (p.ad || "Bölüm " + (pi + 1)) + " · " + cm(uz) + " cm</div>";
@@ -2544,8 +2576,8 @@
     yer.forEach(function (y, i) {
       var d = S.duvarlar[i], u = [];
       y.forEach(function (p) { G.forEach(function (g) { if (p.a[g]) u.push(p.a[g] + " adet " + g + " cm"); }); });
-      var hd = y.reduce(function (t, p) { return t + hSay(p.u || []); }, 0);
-      satirlar.push((i + 1) + ". duvar (" + cm(d.w) + " cm, " + d.d + " cm ayak): " + (u.join(", ") || "-") + (hd ? " · bunların " + hd + " tanesi hırdavat reyonu" : ""));
+      var hd = y.reduce(function (t, p) { return t + hSay(p.u || []); }, 0), kd = y.reduce(function (t, p) { return t + kSay(p.u || []); }, 0);
+      satirlar.push((i + 1) + ". duvar (" + cm(d.w) + " cm, " + d.d + " cm ayak): " + (u.join(", ") || "-") + (hd ? " · bunların " + hd + " tanesi hırdavat reyonu" : "") + (kd ? " · " + kd + " adet gizli oda (kapı ünitesi)" : ""));
     });
     OG().forEach(function (e) {
       var od = ortaDizi(e), u = [];
@@ -2697,7 +2729,7 @@
     var hit = e.target.closest(".mk-hit"), sec = e.target.closest(".mk-pop button");
     if (sec) {
       var pop = sec.closest(".mk-pop"), l0 = siraListe(pop.dataset.k);
-      if (l0 && l0[+pop.dataset.u]) l0[+pop.dataset.u].h = sec.dataset.h === "1";
+      if (l0 && l0[+pop.dataset.u]) { l0[+pop.dataset.u].h = sec.dataset.h === "1"; l0[+pop.dataset.u].kp = sec.dataset.h === "k"; }
       menuKapat(); guncelle(); return;
     }
     if (e.target.closest(".mk-pop")) return;
@@ -2708,8 +2740,9 @@
     var kr = R.getBoundingClientRect(), m = document.createElement("div"), orta = hit.dataset.k.indexOf("o|") === 0;
     m.className = "mk-pop"; m.dataset.k = hit.dataset.k; m.dataset.u = hit.dataset.u;
     m.innerHTML = "<b>" + u.g + " cm ünite · tür seçin</b>" +
-      '<button type="button" data-h="0"' + (u.h ? "" : ' class="on"') + ">" + (orta ? "Orta reyon (market)" : "Market rafı") + "<small>" + (orta ? "Her yüzde taban + " + OS.rafSayisi + " raf" : "Taban + " + AYAR.ustRafSayisi + " raf, düz perde") + "</small></button>" +
-      '<button type="button" data-h="1"' + (u.h ? ' class="on"' : "") + ">" + (orta ? "Hırdavat orta reyon" : "Hırdavat reyonu") + "<small>Delikli panel, taban + 1 raf (1+1)</small></button>";
+      '<button type="button" data-h="0"' + (u.h || u.kp ? "" : ' class="on"') + ">" + (orta ? "Orta reyon (market)" : "Market rafı") + "<small>" + (orta ? "Her yüzde taban + " + OS.rafSayisi + " raf" : "Taban + " + AYAR.ustRafSayisi + " raf, düz perde") + "</small></button>" +
+      '<button type="button" data-h="1"' + (u.h ? ' class="on"' : "") + ">" + (orta ? "Hırdavat orta reyon" : "Hırdavat reyonu") + "<small>Delikli panel, taban + 1 raf (1+1)</small></button>" +
+      (orta ? "" : '<button type="button" data-h="k"' + (u.kp ? ' class="on"' : "") + ">Gizli oda (kapı ünitesi)<small>Delikli panelden kapı, üstünde 1 raf</small></button>");
     R.appendChild(m);
     var x = e.clientX - kr.left, y = e.clientY - kr.top;
     m.style.left = Math.max(0, Math.min(x, R.clientWidth - m.offsetWidth)) + "px";
@@ -2749,11 +2782,19 @@
           var kz = diziKonum(k, p), zk = p.zk || 0;
           kz.uniteler.forEach(function (u) {
             var a = u.x, b = u.x + u.g;
-            D3.kutu(a, b, zk, zk + 2, tabanH, H - 8, u.h ? delikM : perdeM);
-            D3.kutu(a, b, zk, zk + D, 0, tabanH, rafM);
-            D3.kutu(a, b, zk + D - 0.6, zk + D, 0, tabanH, etM);
+            if (u.kp) {   // gizli oda: delikli panel kapı + üstte perde ve 1 raf
+              var kh = AYAR.kapiUnitesi.kapiYuksekligi;
+              D3.kutu(a + 0.5, b - 0.5, zk, zk + 2.5, 0.5, kh, delikM);
+              D3.kutu(a, b, zk, zk + 2, kh, H - 8, perdeM);
+              D3.kutu(b - 7, b - 5, zk + 2.5, zk + 5, 88, 102, kancaM);
+              kancalar(D3, a, b, zk + 2.5, 40, kh - 15, 1);
+            } else {
+              D3.kutu(a, b, zk, zk + 2, tabanH, H - 8, u.h ? delikM : perdeM);
+              D3.kutu(a, b, zk, zk + D, 0, tabanH, rafM);
+              D3.kutu(a, b, zk + D - 0.6, zk + D, 0, tabanH, etM);
+            }
             if (u.h) kancalar(D3, a, b, zk + 2, tabanH + 30, H - 20, 1);
-            (u.h ? [AYAR.hirdavat.rafYuksekligi] : raflarH).forEach(function (h) {
+            (u.kp ? [AYAR.kapiUnitesi.rafYuksekligi] : u.h ? [AYAR.hirdavat.rafYuksekligi] : raflarH).forEach(function (h) {
               D3.kutu(a, b, zk + 2, zk + Dr, h - 2, h, rafM);
               D3.kutu(a, b, zk + Dr - 0.6, zk + Dr + 0.4, h - 5, h, etM);
             });
