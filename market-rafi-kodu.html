@@ -22,11 +22,11 @@
     kosePayi: 70,                          // köşe rafı konursa birleşen iki duvardan da düşülen uzunluk (cm)
     koseRafSayisi: 5,                      // köşe ünitesindeki raf sayısı (taban raf dahil)
     kapiGenisligi: 100,                    // varsayılan kapı genişliği (cm)
-    // Orta stand (çift yüzlü gondol): ters T ayaklar, raflar önlü arkalı takılır. Her yüzde 1 taban raf + 3 raf (3+1).
+    // Orta reyon (çift yüzlü gondol): ters T ayaklar, raflar önlü arkalı takılır. Her yüzde 1 taban raf + 3 raf (3+1).
     // Toplam derinlik 80 cm: 30 cm raf, 40 cm taban · 100 cm: 40 cm raf, 50 cm taban. Ünite genişlikleri duvar rafıyla aynı.
     ortaStand: {
       uniteFiyati: 6000,                   // 1 ünite (iki yüz): 1 ters T ayak + 2 taban raf + 6 raf + orta perde (KDV dahil)
-      sonAyakFiyati: 1500,                 // her orta standın sonuna eklenen son ayak (KDV dahil)
+      sonAyakFiyati: 1500,                 // her orta reyonun sonuna eklenen son ayak (KDV dahil)
       ekstraRafFiyati: 750,                // ekstra raf (KDV dahil)
       enFazlaEkstraRaf: 2,                 // yüz başına
       rafSayisi: 3,                        // her yüzde taban raf dışındaki raf sayısı
@@ -176,7 +176,7 @@
     engeller: [],                               // kolon, girinti, diğer engeller: { duvar, tip, x, g, d, h }
     duvarlar: [{ w: 300, d: 40 }, { w: 200, d: 40 }, { w: 300, d: 40 }, { w: 200, d: 40 }],
     ayri: false,                                // true: birbirinden bağımsız tek duvarlar (köşe yok)
-    orta: [],                                   // orta alan: orta stand ve eşek askılık (ORT.ORTA)
+    orta: [],                                   // orta alan: orta reyon ve eşek askılık (ORT.ORTA)
     yer: null                                   // her duvar için parçaların ünite adetleri
   };
 
@@ -194,7 +194,7 @@
     if (b.y1 - b.y0 < 200) b.y1 = b.y0 + 300;
     return b;
   }
-  // orta stand: ünite dizilimi (duvar rafıyla aynı yöntem) ve ayak konumları (uzunluk boyunca, cm)
+  // orta reyon: ünite dizilimi (duvar rafıyla aynı yöntem) ve ayak konumları (uzunluk boyunca, cm)
   function ortaDizi(e, mod) {
     // mod verilmezse kullanıcının elle ayarladığı adetler (e.a) kullanılır; yoksa ölçüye göre otomatik dizilim
     var a = e.tip !== "orta" ? bos() : (!mod && e.a) ? e.a : yerlestir(e.l, mod || S.m), seq = [], x = 0, ayak = [], pw = AYAR.ayakPayi;
@@ -406,7 +406,7 @@
     if (tot.unite) kalem.push({ ad: "Market rafı ünitesi", not: dag.join(", ") + "<br>Her ünitede: 1 ayak, 1 taban raf, " + AYAR.ustRafSayisi + " raf, " + AYAR.perdeSayisi + " perde, " + AYAR.kolSayisi + " raf kolu", adet: tot.unite, fiyat: AYAR.uniteFiyati });
     if (tot.sonAyak) kalem.push({ ad: "Son ayak", not: "Raf dizisinin sonuna takılan ayak", adet: tot.sonAyak, fiyat: AYAR.sonAyakFiyati });
     if (tot.ekstraRaf) kalem.push({ ad: "Ekstra raf", not: "Her üniteye " + S.ekstra + " adet (köşe üniteleri dahil)", adet: tot.ekstraRaf, fiyat: AYAR.ekstraRafFiyati });
-    // orta standlar
+    // orta reyonlar
     var os = { n: 0, dizi: 0, ek: 0, dag: {}, der: {} };
     OG().forEach(function (e) {
       if (e.tip !== "orta") return;
@@ -419,9 +419,9 @@
     if (os.n) {
       var odag = G.filter(function (g) { return os.dag[g]; }).map(function (g) { return os.dag[g] + " × " + g + " cm"; }).join(", ");
       var oder = Object.keys(os.der).map(function (d) { return d + " cm derinlik (" + OS.rafDerinligi[d] + " cm raf, " + OS.tabanDerinligi[d] + " cm taban)"; }).join(", ");
-      kalem.push({ ad: "Orta stand ünitesi (çift yüzlü)", not: odag + " · " + oder + "<br>Her ünitede: 1 ters T ayak, her yüzde 1 taban raf + " + OS.rafSayisi + " raf", adet: os.n, fiyat: OS.uniteFiyati });
-      kalem.push({ ad: "Orta stand son ayak", not: "Her orta standın sonuna takılan ayak", adet: os.dizi, fiyat: OS.sonAyakFiyati });
-      if (os.ek) kalem.push({ ad: "Orta stand ekstra raf", not: "İki yüze eşit dağıtılır", adet: os.ek, fiyat: OS.ekstraRafFiyati });
+      kalem.push({ ad: "Orta reyon ünitesi (çift yüzlü)", not: odag + " · " + oder + "<br>Her ünitede: 1 ters T ayak, her yüzde 1 taban raf + " + OS.rafSayisi + " raf", adet: os.n, fiyat: OS.uniteFiyati });
+      kalem.push({ ad: "Orta reyon son ayak", not: "Her orta reyonun sonuna takılan ayak", adet: os.dizi, fiyat: OS.sonAyakFiyati });
+      if (os.ek) kalem.push({ ad: "Orta reyon ekstra raf", not: "İki yüze eşit dağıtılır", adet: os.ek, fiyat: OS.ekstraRafFiyati });
     }
     tot.satir = kalem;
     tot.ara = kalem.reduce(function (s, x) { return s + x.adet * x.fiyat; }, 0);
@@ -517,7 +517,7 @@
     S.orta.forEach(function (e, j) {
       if (e.tip !== "orta") return;
       var od = ortaDizi(e);
-      if (!od.n) uyari.push((j + 1) + ". orta alan öğesi (orta stand) için uzunluk yetersiz; en az " + (G[G.length - 1] + AYAR.ayakPayi) + " cm olmalı.");
+      if (!od.n) uyari.push((j + 1) + ". orta alan öğesi (orta reyon) için uzunluk yetersiz; en az " + (G[G.length - 1] + AYAR.ayakPayi) + " cm olmalı.");
     });
     if (n === 4 && !S.ayri && (Math.abs(S.duvarlar[0].w - S.duvarlar[2].w) > 1 || Math.abs(S.duvarlar[1].w - S.duvarlar[3].w) > 1)) uyari.push("Karşılıklı duvarlar eşit değil; plan yaklaşık çizilmiştir.");
     if (S.kapi.duvar >= 0 && S.kapi.duvar < n) {
@@ -628,24 +628,39 @@
     svg.innerHTML = s;
   }
 
-  // ---- orta stand ön görünüşü (çift yüzlü; arka yüz aynıdır)
+  // ---- orta reyon ön görünüşü (çift yüzlü; arka yüz aynıdır)
   function cizOrta(svg, e, j) {
     var od = ortaDizi(e), id = "o" + j, rk = RK(), et = ET(), ek = etKenar(), pa = AYAR.ayakPayi, pw = AYAR.ayakCizimGenisligi;
     var W = Math.max(kaplanan(od.a), 60), D = (+e.d || 80) / 2, D0 = OS.tabanDerinligi[e.d] || D, Dr = OS.rafDerinligi[e.d] || D - 10, H = OS.yukseklik;
-    var kx = 0.55, ky = 0.38, fs = Math.max(10, Math.min(Math.max(W, 300), 700) / 28);
-    var L0 = fs * 2.6, T = D * ky + fs * 1.2, floor = T + H, s = "";
+    var kx = 0.95, ky = 0.62, fs = Math.max(10, Math.min(Math.max(W, 300), 700) / 28);   // daha yatık bakış: arka yüz görünsün
+    // z: orta panodan öne (+) ve arkaya (−); arka yüz sağ üstte kısmen görünür
+    var Zb = D0 + 8, L0 = fs * 2.6, T = (D + Zb) * ky + fs * 1.2, floor = T + H, s = "";
     function pr(x, h, z) { return [L0 + x + (D - z) * kx, floor - h - (D - z) * ky]; }
     s += "<defs>" +
       '<linearGradient id="mk-ga' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + rk.a1 + '"/><stop offset=".5" stop-color="' + rk.a2 + '"/><stop offset="1" stop-color="' + rk.a3 + '"/></linearGradient>' +
       '<linearGradient id="mk-gr' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + rk.raf1 + '"/><stop offset="1" stop-color="' + rk.raf2 + '"/></linearGradient>' +
       "</defs>";
-    s += poly([pr(-10, 0, D + 8), pr(W + 10, 0, D + 8), pr(W + 10, 0, -8), pr(-10, 0, -8)], "#e9e5df");
+    s += poly([pr(-10, 0, D + 8), pr(W + 10, 0, D + 8), pr(W + 10, 0, -Zb), pr(-10, 0, -Zb)], "#e9e5df");
     var tabanH = 14, rafSay = OS.rafSayisi + (+e.ek || 0), raflarH = [];
     for (var q0 = 0; q0 < rafSay; q0++) raflarH.push(rafSay === 1 ? 90 : 45 + (H - 30 - 45) * q0 / (rafSay - 1));
     var uniteler = [], x = 0;
     od.seq.forEach(function (g) { uniteler.push({ x: x + pa, g: g }); x += g + pa; });
     var ayaklar = od.ayak.map(function (ax) { return Math.max(0, Math.min(W - pw, ax + pa / 2 - pw / 2)); });
-    // orta perde (iki yüzü ayıran pano) ve üst başlık
+    // arka yüz: taban ve raflar panonun arkasından sağ üste doğru taşar (önce çizilir, pano üstünü örter)
+    var arkaR = ' stroke="' + rk.kenar + '" stroke-width=".5" opacity=".9"';
+    ayaklar.forEach(function (ax) { s += poly([pr(ax, 0, 0), pr(ax, 0, -D0), pr(ax, tabanH, -D0), pr(ax, tabanH, 0)], rk.raf2, arkaR); });
+    uniteler.forEach(function (u) {
+      var x0 = u.x, x1 = u.x + u.g;
+      s += poly([pr(x0, tabanH, 0), pr(x1, tabanH, 0), pr(x1, tabanH, -D0), pr(x0, tabanH, -D0)], "url(#mk-gr" + id + ")", arkaR);
+      s += poly([pr(x1, 0, 0), pr(x1, 0, -D0), pr(x1, tabanH, -D0), pr(x1, tabanH, 0)], "#c3c9d0", arkaR);
+      raflarH.forEach(function (hh) {
+        s += poly([pr(x0, hh, 0), pr(x1, hh, 0), pr(x1, hh, -Dr), pr(x0, hh, -Dr)], "url(#mk-gr" + id + ")", arkaR);
+        s += poly([pr(x1, hh, 0), pr(x1, hh, -Dr), pr(x1, hh - 5, -Dr - 1), pr(x1, hh - 5, 0)], "#c3c9d0", arkaR);
+        s += poly([pr(x1, hh - 5, 0), pr(x1, hh - 5, -Dr + 4), pr(x1, hh - 16, 0)], "#c3c9d0", arkaR);   // raf kolu (konsol)
+        s += poly([pr(x0, hh, -Dr), pr(x1, hh, -Dr), pr(x1, hh - 5, -Dr - 1), pr(x0, hh - 5, -Dr - 1)], et, ek);
+      });
+    });
+    // orta perde (iki yüzü ayıran pano)
     uniteler.forEach(function (u) {
       s += poly([pr(u.x, tabanH, 0), pr(u.x + u.g, tabanH, 0), pr(u.x + u.g, H - 4, 0), pr(u.x, H - 4, 0)], rk.perde);
       for (var q = 1; q < 4; q++) {
@@ -674,12 +689,12 @@
     uniteler.forEach(function (u) { s += yazi(pr(u.x + u.g / 2, 0, D)[0], dimY, u.g, fs, "#1b1b1b", ' text-anchor="middle" font-weight="700"'); });
     var dy2 = dimY + fs * 0.9, z0 = pr(0, 0, D)[0], z1 = pr(W, 0, D)[0];
     s += line(z0, dy2, z1, dy2, "#999", r1(fs / 14));
-    s += yazi((z0 + z1) / 2, dy2 + fs * 1.05, (j + 1) + ". orta stand · ön yüz (arka yüz aynı) · " + cm(W) + " cm", fs * 0.8, "#666", ' text-anchor="middle"');
+    s += yazi((z0 + z1) / 2, dy2 + fs * 1.05, (j + 1) + ". orta reyon · ön yüz (arka yüz aynı, sağ üstte görünür) · " + cm(W) + " cm", fs * 0.8, "#666", ' text-anchor="middle"');
     var hx = fs * 1.6, ht = pr(0, H, D)[1];
     s += line(hx, ht, hx, floor, "#e2701f", r1(fs / 10));
     s += yazi(hx - fs * 0.35, (ht + floor) / 2, H + " cm", fs * 0.85, "#e2701f", ' text-anchor="middle" font-weight="700" transform="rotate(-90 ' + r1(hx - fs * 0.35) + " " + r1((ht + floor) / 2) + ')"');
     if (!uniteler.length) s += yazi(pr(W / 2, H / 2, 0)[0], pr(W / 2, H / 2, 0)[1], "ünite yok", fs, "#999", ' text-anchor="middle"');
-    svg.setAttribute("viewBox", "0 " + r1(T - D * ky - fs) + " " + r1(L0 + W + D * kx + fs * 2) + " " + r1(dy2 + fs * 1.6 - (T - D * ky - fs)));
+    svg.setAttribute("viewBox", "0 " + r1(T - (D + Zb) * ky - fs) + " " + r1(L0 + W + (D + Zb) * kx + fs * 2) + " " + r1(dy2 + fs * 1.6 - (T - (D + Zb) * ky - fs)));
     svg.innerHTML = s;
   }
 
@@ -706,7 +721,7 @@
     if (window.AcarRafOrtak) html += '<div class="mk-dg"><h4>Kolon, girinti ve engeller</h4>' +
       window.AcarRafOrtak.form("mk", "m", S.engeller, { duvarSayisi: S.duzen, tipler: ["kolon", "girinti", "engel", "esek", "ayna"], dugme: "Kolon, girinti, eşek askılık, ayna veya engel ekle" }) +
       '<p class="mk-n">Kolon, engel, eşek askılık ve aynanın önüne raf kurulmaz, raflar iki yanına dizilir. Girintinin içine ayrı raf dizisi kurulur.</p></div>';
-    if (ORT) html += '<div class="mk-dg"><h4>Orta alan: orta stand ve eşek askılık</h4>' +
+    if (ORT) html += '<div class="mk-dg"><h4>Orta alan: orta reyon ve eşek askılık</h4>' +
       ORT.ortaForm("mk", S.orta, {
         ortaDerinlik: OS.derinlikler, ortaDerinlikAd: { 80: "30 cm raf, 40 cm taban", 100: "40 cm raf, 50 cm taban" },
         ekAlan: function (e, j) {
@@ -716,7 +731,7 @@
           return '<label class="mk-f">Ekstra raf (' + tl(OS.ekstraRafFiyati) + ' / raf)<select data-or="' + j + '|ek">' + o + "</select></label>";
         }
       }) +
-      '<p class="mk-n">Orta stand çift yüzlüdür: ters T ayaklar, raflar önlü arkalı takılır; her yüzde 1 taban raf + ' + OS.rafSayisi + " raf. Konum, 1. duvarın başından ve 1. duvardan ölçülür (plandaki sol üst köşe). Eşek askılık yerleşim içindir, fiyata dahil değildir.</p></div>";
+      '<p class="mk-n">Orta reyon çift yüzlüdür: ters T ayaklar, raflar önlü arkalı takılır; her yüzde 1 taban raf + ' + OS.rafSayisi + " raf. Konum, 1. duvarın başından ve 1. duvardan ölçülür (plandaki sol üst köşe). Eşek askılık yerleşim içindir, fiyata dahil değildir.</p></div>";
     var koseHtml = "";
     for (var k = 0; k < S.duzen; k++) {
       if (!koseVar(k)) continue;
@@ -766,9 +781,9 @@
     }).join("") + S.orta.map(function (e, j) {
       if (e.tip !== "orta") return "";
       var od = ortaDizi(e), uz = +e.l || 0, kul = kaplanan(od.a), kalan = uz - kul;
-      var html = '<div class="mk-dv"><div class="mk-dh"><h4>' + (j + 1) + ". Orta stand · " + cm(uz) + " cm · " + e.d + " cm derinlik (çift yüzlü)</h4><span>" + (e.sigmaz ? "hesaba katılmadı" : od.n + " ünite") + "</span></div>" +
-        (e.sigmaz ? "" : '<div class="mk-cz"><svg data-osvg="' + j + '" role="img" aria-label="' + (j + 1) + '. orta stand yerleşimi"></svg></div>');
-      if (e.sigmaz) return html + '<p class="mk-n mk-w">Bu orta stand odaya sığmıyor; uzunluğunu, yönünü ya da duvar raflarını değiştirin.</p></div>';
+      var html = '<div class="mk-dv"><div class="mk-dh"><h4>' + (j + 1) + ". Orta reyon · " + cm(uz) + " cm · " + e.d + " cm derinlik (çift yüzlü)</h4><span>" + (e.sigmaz ? "hesaba katılmadı" : od.n + " ünite") + "</span></div>" +
+        (e.sigmaz ? "" : '<div class="mk-cz"><svg data-osvg="' + j + '" role="img" aria-label="' + (j + 1) + '. orta reyon yerleşimi"></svg></div>');
+      if (e.sigmaz) return html + '<p class="mk-n mk-w">Bu orta reyon odaya sığmıyor; uzunluğunu, yönünü ya da duvar raflarını değiştirin.</p></div>';
       html += '<div class="mk-u">' + G.map(function (g) {
         return '<div><div><div class="w">' + g + ' cm ünite</div><div class="c">' + od.a[g] + ' adet</div></div><div class="b"><button type="button" data-oi="' + j + '" data-g="' + g + '" data-d="-1">−</button><button type="button" data-oi="' + j + '" data-g="' + g + '" data-d="1">+</button></div></div>';
       }).join("") + "</div>";
@@ -883,7 +898,7 @@
   R.addEventListener("click", function (e) {
     var bt = e.target.closest("button[data-g]");
     if (!bt) return;
-    if (bt.dataset.oi !== undefined) {   // orta stand ünite adedi
+    if (bt.dataset.oi !== undefined) {   // orta reyon ünite adedi
       var oe = S.orta[+bt.dataset.oi];
       if (!oe) return;
       if (!oe.a) oe.a = Object.assign({}, ortaDizi(oe).a);
@@ -941,7 +956,7 @@
           raflarH.forEach(function (h) { D3.kutu(W - kp, W, 0, kp, h - 2, h, rafM); });
         }
       }
-      // orta alan: orta standlar (çift yüzlü, ters T ayaklı) ve eşek askılıklar
+      // orta alan: orta reyonlar (çift yüzlü, ters T ayaklı) ve eşek askılıklar
       OG().forEach(function (e) {
         var C3 = ORT.orta3DCerceve(ctx, e), dd = +e.d || 80;
         if (e.tip === "esek") { ORT.esek3D(ctx, C3, 0, e.l, 0, dd, 160); return; }

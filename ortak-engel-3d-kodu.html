@@ -183,14 +183,14 @@
     return s + yazi(m[0], m[1], "eşek askılık " + e.g + " cm", fs * 0.58, "#4d545a", ' text-anchor="middle"');
   };
 
-  // ---- ORTA ALAN: orta stand ve eşek askılık (odanın ortasına konur)
+  // ---- ORTA ALAN: orta reyon ve eşek askılık (odanın ortasına konur)
   // { tip: "orta" | "esek", x: 1. duvarın başından (cm), y: 1. duvardan uzaklık (cm), l: uzunluk, d: derinlik,
-  //   yon: 0 = 1. duvara paralel, 1 = 1. duvara dik, ek: yüz başına ekstra raf (orta stand) }
+  //   yon: 0 = 1. duvara paralel, 1 = 1. duvara dik, ek: yüz başına ekstra raf (orta reyon) }
   O.ORTA = {
-    orta: { ad: "Orta stand", l: 200, d: 80 },
+    orta: { ad: "Orta reyon", l: 200, d: 80 },
     esek: { ad: "Eşek askılık", l: 120, d: 50 }
   };
-  // öğenin gerçek (kurulum) uzunluğu: ünitelerden oluşan orta standda e.kl, diğerlerinde e.l
+  // öğenin gerçek (kurulum) uzunluğu: ünitelerden oluşan orta reyonda e.kl, diğerlerinde e.l
   O.ortaUz = function (e) { return e.kl > 0 ? e.kl : +e.l || 0; };
   O.ortaKutu = function (e) {
     var L = O.ortaUz(e), g = e.yon ? e.d : L, u = e.yon ? L : e.d;
@@ -227,7 +227,7 @@
         (secenek.ekAlan ? secenek.ekAlan(e, j) : "") +
         '</div><button type="button" class="' + on + '-egsil" data-orsil="' + j + '">Kaldır</button></div>';
     }).join("");
-    return html + '<button type="button" class="' + on + '-egekle" data-orekle="1">+ ' + (secenek.dugme || "Orta stand veya eşek askılık ekle") + "</button>";
+    return html + '<button type="button" class="' + on + '-egekle" data-orekle="1">+ ' + (secenek.dugme || "Orta reyon rafı veya eşek askılık ekle") + "</button>";
   };
   // olaylar: değişiklik varsa { yenidenCiz } döner. oda: { x0, x1, y0, y1 } (yeni öğeyi ortalamak için)
   O.ortaOlay = function (e, liste, oda, secenek) {
@@ -377,7 +377,7 @@
     });
     D3.kutu(a + 1, b - 1, zm - 1.2, zm + 1.2, h - 2.4, h, m);
   };
-  // basit orta stand 3D (mağaza): çift yüzlü, ters T ayaklı, her yüzde taban + raflar
+  // basit orta reyon 3D (mağaza): çift yüzlü, ters T ayaklı, her yüzde taban + raflar
   O.ortaStand3D = function (ctx, C3, e, renk) {
     var l = +e.l || 200, d = +e.d || 80, half = d / 2, h = 150, n = Math.max(1, Math.round(l / 100)), m = ctx.mat(renk || "#f2f2f0", true), ay = ctx.mat("#3a3e42", true);
     C3.kutu(0, l, half - 1, half + 1, 12, h - 4, m);

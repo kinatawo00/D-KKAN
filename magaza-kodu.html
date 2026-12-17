@@ -242,7 +242,7 @@
     kapi: { duvar: -1, x: 50, g: AYAR.kapiGenisligi },
     podyum: false,                             // kapının yanlarına manken podyumu (isteğe bağlı)
     ayri: false,                               // true: birbirinden bağımsız tek duvarlar (köşe yok)
-    orta: [],                                  // orta alan: orta stand ve eşek askılık
+    orta: [],                                  // orta alan: orta reyon ve eşek askılık
     engeller: [],                              // [{ duvar, tip, x: duvarın başından, g: genişlik, d: derinlik, h: yükseklik (diğer engel) }]
     duvarlar: [{ w: 400, tip: "F" }, { w: 300, tip: "F" }, { w: 400, tip: "F" }, { w: 300, tip: "F" }],
     dikme: { F: { boy: AYAR.dikmeler.F.boy, profil: V.profil, kulak: AYAR.dikmeler.F.kulak }, C: { boy: AYAR.dikmeler.C.boy, profil: V.profil, kulak: AYAR.dikmeler.C.kulak } },
@@ -470,7 +470,7 @@
     if (S.kubbe !== "yok") dekorSatir(AYAR.kubbe, kubbe, S.kubbe);
     var ortaSay = { orta: 0, esek: 0 }, ortaUz = { orta: 0, esek: 0 };
     OG().forEach(function (e) { ortaSay[e.tip] = (ortaSay[e.tip] || 0) + 1; ortaUz[e.tip] = (ortaUz[e.tip] || 0) + (+e.l || 0); });
-    if (ortaSay.orta) satir.push({ ad: "Orta stand", not: "toplam " + cm(ortaUz.orta) + " cm uzunluk", adet: ortaSay.orta, fiyat: null });
+    if (ortaSay.orta) satir.push({ ad: "Orta reyon", not: "toplam " + cm(ortaUz.orta) + " cm uzunluk", adet: ortaSay.orta, fiyat: null });
     if (ortaSay.esek) satir.push({ ad: "Eşek askılık (orta alan)", not: "toplam " + cm(ortaUz.esek) + " cm uzunluk", adet: ortaSay.esek, fiyat: null });
     var esekD = S.engeller.filter(function (e) { return e.tip === "esek" && e.duvar < S.duzen; }).length, aynaD = S.engeller.filter(function (e) { return e.tip === "ayna" && e.duvar < S.duzen; }).length;
     if (esekD) satir.push({ ad: "Eşek askılık (duvar önü)", not: "", adet: esekD, fiyat: null });
@@ -844,8 +844,8 @@
     }).join("") +
       '<button type="button" class="mg-ekle" id="mg-egekle">+ Kolon, girinti, eşek askılık, ayna veya engel ekle</button>' +
       '<p class="mg-n">Kolon, engel, eşek askılık ve aynanın önüne sistem kurulmaz, sistemler iki yanına dizilir. Girintinin içine ayrı sistem kurulur.</p></div>';
-    if (ORT) html += '<div class="mg-dg"><h4>Orta alan: orta stand ve eşek askılık</h4>' + ORT.ortaForm("mg", S.orta) +
-      '<p class="mg-n">Mağazanın ortasına konacak orta stand ve eşek askılıklar. Konum, 1. duvarın başından ve 1. duvardan ölçülür (plandaki sol üst köşe). Fiyatlarını teklifte bildiririz.</p></div>';
+    if (ORT) html += '<div class="mg-dg"><h4>Orta alan: orta reyon ve eşek askılık</h4>' + ORT.ortaForm("mg", S.orta) +
+      '<p class="mg-n">Mağazanın ortasına konacak orta reyon ve eşek askılıklar. Konum, 1. duvarın başından ve 1. duvardan ölçülür (plandaki sol üst köşe). Fiyatlarını teklifte bildiririz.</p></div>';
     $("mg-dw").innerHTML = html;
   }
   function modelIkon(k) {
@@ -1225,7 +1225,7 @@
         });
       });
     }
-    // orta alan: orta stand ve eşek askılık
+    // orta alan: orta reyon ve eşek askılık
     var c3 = { mat: mat, duvar: function (A0, d0) { return duvarAraci(-1, A0, d0); } };
     OG().forEach(function (e) {
       var C3 = ORT.orta3DCerceve(c3, e);
