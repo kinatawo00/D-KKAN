@@ -1265,6 +1265,7 @@
     if (!ORT) return false;
     var so = ORT.ortaOlay(e, S.orta, odaSinir());
     if (!so) return false;
+    if (so.esitlendi) return true;
     if (so.yenidenCiz) duvarKutulari();
     guncelle(); return true;
   }
@@ -1320,7 +1321,7 @@
   });
   $("mg-dw").addEventListener("change", function (e) {
     if (ortaOlay(e)) return;
-    if (e.target.id === "mg-kx") { kapiYaziyor = false; guncelle(); return; }
+    if (e.target.id === "mg-kx") { kapiYaziyor = false; e.target.value = S.kapi.x; return; }
     if (e.target.id === "mg-pd") { S.podyum = e.target.checked; e.target.closest(".mg-o").classList.toggle("on", S.podyum); sifirla(); guncelle(); return; }
     if (e.target.dataset.eg && e.target.tagName === "SELECT") { engelAyar(e); return; }
     if (e.target.dataset.dt !== undefined) { S.duvarlar[+e.target.dataset.dt].tip = e.target.value; sifirla(); guncelle(); return; }

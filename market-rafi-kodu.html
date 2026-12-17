@@ -196,7 +196,8 @@
   }
   // orta stand: ünite dizilimi (duvar rafıyla aynı yöntem) ve ayak konumları (uzunluk boyunca, cm)
   function ortaDizi(e, mod) {
-    var a = e.tip === "orta" ? yerlestir(e.l, mod || S.m) : bos(), seq = [], x = 0, ayak = [], pw = AYAR.ayakPayi;
+    // mod verilmezse kullanıcının elle ayarladığı adetler (e.a) kullanılır; yoksa ölçüye göre otomatik dizilim
+    var a = e.tip !== "orta" ? bos() : (!mod && e.a) ? e.a : yerlestir(e.l, mod || S.m), seq = [], x = 0, ayak = [], pw = AYAR.ayakPayi;
     G.forEach(function (g) { for (var q = 0; q < a[g]; q++) seq.push(g); });
     if (seq.length) { ayak.push(0); seq.forEach(function (g) { x += g + pw; ayak.push(x); }); }
     return { a: a, seq: seq, ayak: ayak, n: seq.length, uzun: x };
@@ -209,6 +210,7 @@
       derin: function (k) { return S.duvarlar[k].d; },
       engeller: function (k) { return duvarEngelleri(k); },
       kapi: S.kapi,
+      kur: function (e) { e.kl = e.tip === "orta" ? kaplanan(ortaDizi(e).a) : 0; },
       enAz: function (e) { return e.tip === "orta" ? G[G.length - 1] + AYAR.ayakPayi : 60; }
     });
   }
@@ -706,6 +708,16 @@
           (kalan >= 0 ? "Boşluk: <b>" + cm(kalan) + " cm</b>" : '<span class="mk-w">' + cm(-kalan) + " cm taşıyor!</span>") + "</p>";
       });
       return html + "</div>";
+    }).join("") + S.orta.map(function (e, j) {
+      if (e.tip !== "orta") return "";
+      var od = ortaDizi(e), uz = +e.l || 0, kul = kaplanan(od.a), kalan = uz - kul;
+      var html = '<div class="mk-dv"><div class="mk-dh"><h4>' + (j + 1) + ". Orta stand · " + cm(uz) + " cm · " + e.d + " cm derinlik (çift yüzlü)</h4><span>" + (e.sigmaz ? "hesaba katılmadı" : od.n + " ünite") + "</span></div>";
+      if (e.sigmaz) return html + '<p class="mk-n mk-w">Bu orta stand odaya sığmıyor; uzunluğunu, yönünü ya da duvar raflarını değiştirin.</p></div>';
+      html += '<div class="mk-u">' + G.map(function (g) {
+        return '<div><div><div class="w">' + g + ' cm ünite</div><div class="c">' + od.a[g] + ' adet</div></div><div class="b"><button type="button" data-oi="' + j + '" data-g="' + g + '" data-d="-1">−</button><button type="button" data-oi="' + j + '" data-g="' + g + '" data-d="1">+</button></div></div>';
+      }).join("") + "</div>";
+      return html + '<p class="mk-n">Ayrılan uzunluk: <b>' + cm(uz) + " cm</b> · Kurulum: <b>" + cm(kul) + " cm</b>" + (AYAR.ayakPayi ? " (ayak başı " + cm(AYAR.ayakPayi) + " cm pay dahil)" : "") + " · " +
+        (kalan >= 0 ? "Boşluk: <b>" + cm(kalan) + " cm</b>" : '<span class="mk-w">Ayrılan uzunluğu ' + cm(-kalan) + " cm aşıyor; plan kurulum uzunluğuna göre çizildi.</span>") + "</p></div>";
     }).join("");
     yer.forEach(function (y, i) { ciz(ws.querySelector('[data-svg="' + i + '"]'), y, i, i); });
 
@@ -770,7 +782,7 @@
   function engelOlay(e) {
     if (!window.AcarRafOrtak) return false;
     var so = ORT.ortaOlay(e, S.orta, odaSinir(), { ortaDerinlik: OS.derinlikler });
-    if (so) { if (so.yenidenCiz) duvarKutulari(); guncelle(); return true; }
+    if (so) { if (so.esitlendi) return true; if (so.yenidenCiz) duvarKutulari(); guncelle(); return true; }
     var s = window.AcarRafOrtak.olay(e, function () { return S.engeller; }, function () { return S.duvarlar[0].w; }, "kolon");
     if (!s) return false;
     sifirla(); if (s.yenidenCiz) duvarKutulari(); guncelle();
@@ -787,7 +799,7 @@
   $("mk-dw").addEventListener("change", function (e) {
     if (engelOlay(e)) return;
     var t = e.target;
-    if (t.id === "mk-kx") { kapiYaziyor = false; guncelle(); return; }
+    if (t.id === "mk-kx") { kapiYaziyor = false; t.value = S.kapi.x; return; }
     if (t.dataset.kose !== undefined) {
       S.kose[+t.dataset.kose] = t.checked;
       t.closest(".mk-o").classList.toggle("on", t.checked);
@@ -806,7 +818,7 @@
   });
   R.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.name === "mk-m") { S.m = t.value; sifirla(); guncelle(); }
+    if (t.name === "mk-m") { S.m = t.value; sifirla(); S.orta.forEach(function (o) { o.a = null; }); guncelle(); }
     if (t.name === "mk-renk") { S.renk = t.value; renkSecimleri(); guncelle(); }
     if (t.name === "mk-etiket") { S.etiket = t.value; renkSecimleri(); guncelle(); }
     if (t.id === "mk-ek") { S.ekstra = +t.value; guncelle(); }
@@ -814,6 +826,12 @@
   R.addEventListener("click", function (e) {
     var bt = e.target.closest("button[data-g]");
     if (!bt) return;
+    if (bt.dataset.oi !== undefined) {   // orta stand ünite adedi
+      var oe = S.orta[+bt.dataset.oi];
+      if (!oe) return;
+      if (!oe.a) oe.a = Object.assign({}, ortaDizi(oe).a);
+      oe.a[+bt.dataset.g] = Math.max(0, oe.a[+bt.dataset.g] + (+bt.dataset.d)); guncelle(); return;
+    }
     var i = +bt.dataset.i, pi = +bt.dataset.p, g = +bt.dataset.g;
     var a = S.yer[i][pi];
     a[g] = Math.max(0, a[g] + (+bt.dataset.d)); guncelle();
