@@ -238,7 +238,8 @@
     }
     if (!t.dataset || !t.dataset.or) return null;
     if (e.type === "input" && t.tagName === "SELECT") return null;
-    if (e.type === "change" && t.tagName === "INPUT") return null;
+    O._ortaYaziyor = e.type === "input";
+    if (e.type === "change" && t.tagName === "INPUT") return { yenidenCiz: false };
     var k = t.dataset.or.split("|"), en = liste[+k[0]], alan = k[1];
     if (!en) return null;
     if (alan === "tip") {
@@ -284,6 +285,74 @@
     return s;
   };
   // plan sınırlarına orta alan öğelerini ekler
+  // orta alan öğelerini geçerli yerlere oturtur: oda dışına, duvar raflarının, duvar önü engellerin,
+  // kapı açılma alanının ve birbirlerinin üstüne binemez; aralarında en az "koridor" cm geçiş kalır.
+  // Gerekirse en yakın boş yere kaydırır, sığmazsa uzunluğu kısaltır, hiç sığmazsa e.sigmaz = true yapar.
+  // s: { GE, n, kapali, derin: function (k) -> duvar önü dolu derinlik, engeller: function (k) -> [{tip,x,g,d}],
+  //      kapi: {duvar,x,g}, koridor, enAz: function (e) -> en kısa uzunluk }
+  O.ortaYerlestir = function (liste, s) {
+    var GE = s.GE, n = s.n, R = [], uyari = [], kor = s.koridor == null ? 60 : s.koridor;
+    function dik(k, t0, t1, z0, z1) {
+      var A = GE.A[k], d = GE.D[k], nr = [-d[1], d[0]];
+      var p = [[t0, z0], [t1, z0], [t1, z1], [t0, z1]].map(function (q) { return [A[0] + d[0] * q[0] + nr[0] * q[1], A[1] + d[1] * q[0] + nr[1] * q[1]]; });
+      var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
+      return { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys) };
+    }
+    var xs = [], ys = [];
+    for (var k = 0; k < n; k++) {
+      var W = Math.hypot(GE.B[k][0] - GE.A[k][0], GE.B[k][1] - GE.A[k][1]);
+      xs.push(GE.A[k][0], GE.B[k][0]); ys.push(GE.A[k][1], GE.B[k][1]);
+      var dr = Math.max(0, +s.derin(k) || 0);
+      if (dr) R.push(dik(k, 0, W, 0, dr));
+      (s.engeller(k) || []).forEach(function (e) { if (e.tip !== "girinti" && e.tip !== "kapi" && e.g > 0) R.push(dik(k, e.x, e.x + e.g, 0, Math.max(dr, +e.d || 0))); });
+      if (s.kapi && s.kapi.duvar === k && s.kapi.g > 0) R.push(dik(k, s.kapi.x, s.kapi.x + s.kapi.g, 0, s.kapi.g));
+    }
+    var B = { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: 0, y1: s.kapali ? Math.max.apply(null, ys) : Math.max.apply(null, ys) + 1000 };
+    if (B.x1 - B.x0 < 100) B.x1 = B.x0 + 100;
+    function carpar(b) {
+      for (var i = 0; i < R.length; i++) { var r = R[i]; if (b.x0 < r.x1 + kor && b.x1 > r.x0 - kor && b.y0 < r.y1 + kor && b.y1 > r.y0 - kor) return true; }
+      return false;
+    }
+    function bul(e) {   // en yakın geçerli konum (10 cm adım)
+      var g = e.yon ? e.d : e.l, u = e.yon ? e.l : e.d, x = +e.x || 0, y = +e.y || 0;
+      if (g > B.x1 - B.x0 || u > B.y1 - B.y0) return null;
+      var cx = Math.max(B.x0, Math.min(B.x1 - g, x)), cy = Math.max(B.y0, Math.min(B.y1 - u, y));
+      if (!carpar({ x0: cx, x1: cx + g, y0: cy, y1: cy + u })) return [cx, cy];
+      var en = null, ed = Infinity;
+      for (var px = B.x0; px <= B.x1 - g + 0.01; px += 10) for (var py = B.y0; py <= B.y1 - u + 0.01; py += 10) {
+        var dd = (px - x) * (px - x) + (py - y) * (py - y);
+        if (dd < ed && !carpar({ x0: px, x1: px + g, y0: py, y1: py + u })) { ed = dd; en = [px, py]; }
+      }
+      return en;
+    }
+    liste.forEach(function (e, j) {
+      var ad = (j + 1) + ". orta alan öğesi (" + (O.ORTA[e.tip] || O.ORTA.orta).ad.toLocaleLowerCase("tr") + ")";
+      e.sigmaz = false;
+      var ilk = +e.l || 0, enAz = Math.max(30, s.enAz ? s.enAz(e) : 60), yer = bul(e);
+      while (!yer && e.l - 10 >= enAz) { e.l -= 10; yer = bul(e); }
+      if (!yer) { e.l = ilk; e.sigmaz = true; uyari.push(ad + " bu alana sığmıyor; hesaba katılmadı. Uzunluğunu, yönünü ya da duvar raflarını değiştirin."); return; }
+      var tasindi = Math.abs(yer[0] - e.x) > 0.5 || Math.abs(yer[1] - e.y) > 0.5;
+      e.x = Math.round(yer[0]); e.y = Math.round(yer[1]);
+      if (e.l < ilk) uyari.push(ad + " sığması için " + Math.round(ilk) + " cm yerine " + Math.round(e.l) + " cm alındı.");
+      else if (tasindi) uyari.push(ad + " raflara, kapıya ya da duvara binmemesi için en yakın boş yere kaydırıldı (aralarda en az " + kor + " cm geçiş bırakılır).");
+      R.push(O.ortaKutu(e));
+    });
+    O.ortaFormEsitle(liste);
+    return uyari;
+  };
+  // formdaki konum / uzunluk kutularını düzeltilmiş değerlerle eşitler (yazılmakta olan kutuya dokunmaz)
+  O.ortaFormEsitle = function (liste) {
+    var ak = document.activeElement;
+    liste.forEach(function (e, j) {
+      ["x", "y", "l"].forEach(function (a) {
+        document.querySelectorAll('[data-or="' + j + "|" + a + '"]').forEach(function (el) {
+          if (el === ak && O._ortaYaziyor) return;
+          if (+el.value !== +e[a]) el.value = Math.round(+e[a]);
+        });
+      });
+    });
+  };
+  O.ortaGecerli = function (liste) { return liste.filter(function (e) { return !e.sigmaz; }); };
   O.ortaSinir = function (liste, b) {
     liste.forEach(function (e) { var k = O.ortaKutu(e); b.minX = Math.min(b.minX, k.x0); b.maxX = Math.max(b.maxX, k.x1); b.minY = Math.min(b.minY, k.y0); b.maxY = Math.max(b.maxY, k.y1); });
     return b;

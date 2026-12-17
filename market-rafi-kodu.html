@@ -201,6 +201,33 @@
     if (seq.length) { ayak.push(0); seq.forEach(function (g) { x += g + pw; ayak.push(x); }); }
     return { a: a, seq: seq, ayak: ayak, n: seq.length, uzun: x };
   }
+  // orta alan öğelerini duvar raflarına, kapıya ve birbirine binmeyecek şekilde yerleştirir
+  function ortaYerlestir() {
+    if (!ORT || !S.orta.length) return [];
+    return ORT.ortaYerlestir(S.orta, {
+      GE: geo(), n: S.duzen, kapali: S.duzen === 4 && !S.ayri,
+      derin: function (k) { return S.duvarlar[k].d; },
+      engeller: function (k) { return duvarEngelleri(k); },
+      kapi: S.kapi,
+      enAz: function (e) { return e.tip === "orta" ? G[G.length - 1] + AYAR.ayakPayi : 60; }
+    });
+  }
+  // kapı köşe payı alanına (komşu duvarın raflarının önüne) giremez; duvara sığmıyorsa uyarı döner
+  var kapiYaziyor = false;
+  function kapiDuzelt() {
+    var i = S.kapi.duvar;
+    if (i < 0 || i >= S.duzen) return [];
+    var W = S.duvarlar[i].w, kb = basPay(i), ks = W - sonPay(i), u = [];
+    if (S.kapi.g > ks - kb) u.push("Kapı " + (i + 1) + ". duvara köşe payları dışında sığmıyor; kapı genişliğini ya da duvar ölçüsünü kontrol edin.");
+    else {
+      var x = Math.round(Math.max(kb, Math.min(ks - S.kapi.g, S.kapi.x)));
+      if (x !== S.kapi.x) { S.kapi.x = x; sifirla(); }
+    }
+    var el = $("mk-kx");
+    if (el && !(kapiYaziyor && document.activeElement === el) && +el.value !== S.kapi.x) el.value = S.kapi.x;
+    return u;
+  }
+  function OG() { return ORT ? ORT.ortaGecerli(S.orta) : []; }
   function koseVar(k) { return sonraki(k) >= 0; }
   function koseRafli(k) { return k >= 0 && koseVar(k) && S.kose[k]; }
   function basPay(i) { var j = onceki(i); return j < 0 ? 0 : koseRafli(j) ? AYAR.kosePayi : S.duvarlar[j].d; }
@@ -379,7 +406,7 @@
     if (tot.ekstraRaf) kalem.push({ ad: "Ekstra raf", not: "Her üniteye " + S.ekstra + " adet (köşe üniteleri dahil)", adet: tot.ekstraRaf, fiyat: AYAR.ekstraRafFiyati });
     // orta standlar
     var os = { n: 0, dizi: 0, ek: 0, dag: {}, der: {} };
-    S.orta.forEach(function (e) {
+    OG().forEach(function (e) {
       if (e.tip !== "orta") return;
       var od = ortaDizi(e, mod);
       if (!od.n) return;
@@ -416,7 +443,7 @@
     var xs = uclar.map(function (q) { return q[0]; }), ys = uclar.map(function (q) { return q[1]; });
     var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
     if (n <= 2 || S.ayri) maxY = Math.max(maxY, 80);
-    if (ORT && S.orta.length) { var sn = ORT.ortaSinir(S.orta, { minX: minX, maxX: maxX, minY: minY, maxY: maxY }); minX = sn.minX; maxX = sn.maxX; minY = sn.minY; maxY = sn.maxY + 10; }
+    if (ORT && OG().length) { var sn = ORT.ortaSinir(OG(), { minX: minX, maxX: maxX, minY: minY, maxY: maxY }); minX = sn.minX; maxX = sn.maxX; minY = sn.minY; maxY = sn.maxY + 10; }
     if (n === 1 && S.kapi.duvar === 0) maxY = Math.max(maxY, S.kapi.g + 20);
     var gMax = S.engeller.reduce(function (m, e) { return e.tip === "girinti" && e.duvar < n ? Math.max(m, e.d) : m; }, 0);
     var span = Math.max(maxX - minX, maxY - minY, 200), fs = span / 26, kal = 6, pad = fs * 3.2 + gMax;
@@ -482,7 +509,7 @@
       s += poly([P1, F1, F2, Q1], rk.plan, ' stroke="#8f979f" stroke-width="1"');
       s += line(F1[0], F1[1], F2[0], F2[1], et, 3.5);
     }
-    if (ORT && S.orta.length) s += ORT.ortaPlan(S.orta, { fs: fs, renk: rk.plan, etiket: et, bolmeler: function (e) { return ortaDizi(e).ayak; } });
+    if (ORT && OG().length) s += ORT.ortaPlan(OG(), { fs: fs, renk: rk.plan, etiket: et, bolmeler: function (e) { return ortaDizi(e).ayak; } });
     s += ust;
     var uyari = [];
     S.orta.forEach(function (e, j) {
@@ -652,9 +679,10 @@
   function sifirla() { S.yer = null; }
 
   function guncelle() {
+    var kU = kapiDuzelt();
     if (!S.yer) S.yer = tumYerlesim(S.m).map(function (y) { return y.map(function (p) { return p.a; }); });
     var yer = tumYerlesim(S.m, S.yer);
-    var uyari = planCiz(yer);
+    var uyari = kU.concat(ortaYerlestir(), planCiz(yer));
 
     $("mk-m").innerHTML = MODLAR.map(function (m) {
       var t = toplam(tumYerlesim(m.id), m.id);
@@ -707,7 +735,7 @@
       y.forEach(function (p) { G.forEach(function (g) { if (p.a[g]) u.push(p.a[g] + " adet " + g + " cm"); }); });
       satirlar.push((i + 1) + ". duvar (" + cm(d.w) + " cm, " + d.d + " cm ayak): " + (u.join(", ") || "-"));
     });
-    S.orta.forEach(function (e) {
+    OG().forEach(function (e) {
       var od = ortaDizi(e), u = [];
       G.forEach(function (g) { if (od.a[g]) u.push(od.a[g] + " adet " + g + " cm"); });
       satirlar.push("Orta alan · " + ORT.ortaYazi(e) + (e.tip === "orta" ? " · üniteler: " + (u.join(", ") || "-") + (e.ek ? " · her yüze " + e.ek + " ekstra raf" : "") : ""));
@@ -754,11 +782,12 @@
     var t = e.target;
     if (t.dataset.f === "w") { S.duvarlar[+t.dataset.dw].w = sayi(t.value); sifirla(); guncelle(); }
     if (t.id === "mk-kg") { S.kapi.g = sayi(t.value); sifirla(); guncelle(); }
-    if (t.id === "mk-kx") { S.kapi.x = sayi(t.value); sifirla(); guncelle(); }
+    if (t.id === "mk-kx") { kapiYaziyor = true; S.kapi.x = sayi(t.value); sifirla(); guncelle(); }
   });
   $("mk-dw").addEventListener("change", function (e) {
     if (engelOlay(e)) return;
     var t = e.target;
+    if (t.id === "mk-kx") { kapiYaziyor = false; guncelle(); return; }
     if (t.dataset.kose !== undefined) {
       S.kose[+t.dataset.kose] = t.checked;
       t.closest(".mk-o").classList.toggle("on", t.checked);
@@ -801,7 +830,7 @@
     kur: function (ctx) {
       var n = S.duzen, GE = geo(), yon = GE.D, pts = GE.A, uclar = GE.A.concat(GE.B), H = AYAR.ayakYuksekligi, rk = RK(), et = ET();
       var xs = uclar.map(function (q) { return q[0]; }), zs = uclar.map(function (q) { return q[1]; });
-      var sn = ORT.ortaSinir(S.orta, { minX: Math.min.apply(null, xs), maxX: Math.max.apply(null, xs), minY: Math.min.apply(null, zs), maxY: Math.max.apply(null, zs) });
+      var sn = ORT.ortaSinir(OG(), { minX: Math.min.apply(null, xs), maxX: Math.max.apply(null, xs), minY: Math.min.apply(null, zs), maxY: Math.max.apply(null, zs) });
       if (n <= 2 || S.ayri) sn.maxY = Math.max(sn.maxY, sn.minY + 250);
       ctx.zemin(sn.minX, sn.maxX, sn.minY, sn.maxY);
       var yer = tumYerlesim(S.m, S.yer), ayakM = ctx.mat(rk.a1, true), rafM = ctx.mat(rk.raf1, true), perdeM = ctx.mat(rk.perde, true), etM = ctx.mat(et);
@@ -838,7 +867,7 @@
         }
       }
       // orta alan: orta standlar (çift yüzlü, ters T ayaklı) ve eşek askılıklar
-      S.orta.forEach(function (e) {
+      OG().forEach(function (e) {
         var C3 = ORT.orta3DCerceve(ctx, e), dd = +e.d || 80;
         if (e.tip === "esek") { ORT.esek3D(ctx, C3, 0, e.l, 0, dd, 160); return; }
         var od = ortaDizi(e), oh = OS.yukseklik, half = dd / 2, tb = OS.tabanDerinligi[dd] || half, rd = OS.rafDerinligi[dd] || half - 10;
