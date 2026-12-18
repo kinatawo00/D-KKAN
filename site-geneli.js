@@ -43,7 +43,7 @@
     "box-shadow:0 10px 28px -12px rgba(29,33,31,.55);border:1px solid rgba(255,255,255,.06);transition:transform .2s ease,box-shadow .2s ease}",
     "a.ar-rh:hover,a.ar-rh:focus-visible{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(29,33,31,.6)}",
     "a.ar-rh:focus-visible{outline:3px solid #e2701f;outline-offset:3px}",
-    "#divCenterBlock a[href=\"/raf-hesaplama\"][style]+div,a.ar-rh+div,#rh-buton>div{display:none!important}",
+    "#divCenterBlock a[href=\"/raf-hesaplama\"][style]+div,a.ar-rh+div,#rh-buton>a+div{display:none!important}",   // yalnızca eski düğmenin alt yazısı gizlenir
     ".ar-rh-ik{flex:none;width:52px;height:52px;border-radius:14px;background:#e2701f;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}",
     ".ar-rh-ik svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
     ".ar-rh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;line-height:1.25}",
