@@ -36,11 +36,11 @@
     ".ar-teklif a.ar-wa{background:#25d366;color:#fff}",
     ".ar-teklif a.ar-tel{background:#2f3338;color:#fff}",
     // "Kendi Rafını Kendin Hesapla" düğmesi (panel kodundaki satır içi stilin üzerine)
-    "#rh-buton{margin:20px auto!important;max-width:620px;padding:0 4px}",
+    "#rh-buton{margin:0 auto!important;max-width:628px;padding:0}",   // iç kutu zaten boşluklu: ilk görünümle aynı ölçü
     // düğme: kategori açıklamasındaki (satır içi stilli) bağlantı veya #rh-buton; JS gelmeden de yeni görünümde
     "a.ar-rh,#divCenterBlock a[href=\"/raf-hesaplama\"][style],#rh-buton>a{display:flex!important;align-items:center;gap:16px;width:100%;max-width:620px;margin:8px auto!important;box-sizing:border-box;text-align:left;padding:16px 18px!important;border-radius:16px!important;",
     "background:linear-gradient(135deg,#2c322f 0%,#1d211f 100%)!important;color:#fff!important;font-size:17px!important;font-weight:800!important;text-decoration:none!important;",
-    "box-shadow:0 10px 28px -12px rgba(29,33,31,.55);border:1px solid rgba(255,255,255,.06);transition:transform .2s ease,box-shadow .2s ease}",
+    "box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 10px 28px -12px rgba(29,33,31,.55);border:0!important;transition:transform .2s ease,box-shadow .2s ease}",
     "a.ar-rh:hover,a.ar-rh:focus-visible{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(29,33,31,.6)}",
     "a.ar-rh:focus-visible{outline:3px solid #e2701f;outline-offset:3px}",
     "#divCenterBlock a[href=\"/raf-hesaplama\"][style]+div,a.ar-rh+div,#rh-buton>a+div{display:none!important}",   // yalnızca eski düğmenin alt yazısı gizlenir
