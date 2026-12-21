@@ -5,9 +5,9 @@
     if (!kok) return;
     var ok = kok.dataset.ok;
     if (ok && ok !== "s") return;
-    if (ok === "s" && +kok.dataset.v > 29964144) return; // sayfa daha yeni: eski uygulama dokunmaz
+    if (ok === "s" && +kok.dataset.v > 29964173) return; // sayfa daha yeni: eski uygulama dokunmaz
     kok.dataset.ok = "1";
-    kok.dataset.v = "29964144";
+    kok.dataset.v = "29964173";
     kok.innerHTML = "<div id=\"raf-secim\">\n  <p class=\"rs-etiket\">Raf konfigüratörü</p>\n  <h2 class=\"rs-bas\">Kendi Rafını Kendin Hesapla</h2>\n  <p class=\"rs-alt\">İhtiyacınıza uygun raf sistemini seçin, ölçülerinizi belirleyin ve fiyatınızı anında hesaplayın.</p>\n  <div class=\"rs-kartlar\">\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"celik\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-celik.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Çelik Raf Hesapla</b>\n      <span class=\"rs-acik\">Arşiv, depo ve ev kullanımı için modüler, cıvatalı çelik raf sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"rack\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-rack.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Hafif Rack Hesapla</b>\n      <span class=\"rs-acik\">Yüksek taşıma kapasitesine sahip traversli depolama sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"market\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-market.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Market Rafı Hesapla</b>\n      <span class=\"rs-acik\">Market ve perakende alanları için modüler teşhir sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"magaza\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-magaza.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Mağaza Sistemleri</b>\n      <span class=\"rs-acik\">Giyim mağazaları ve butiklere özel modüler duvar sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n  </div>\n  <div class=\"rs-ust\" hidden><button type=\"button\" class=\"rs-geri\">&larr; Raf tipini değiştir</button><span class=\"rs-secili\"></span></div>\n  <div class=\"rs-panel\" data-panel=\"celik\" hidden>\n<div id=\"raf-hesap\">Raf hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"rack\" hidden>\n<div id=\"rack-hesap\">Hafif rack hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"market\" hidden>\n<div id=\"market-hesap\">Market rafı hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"magaza\" hidden>\n<div id=\"magaza-hesap\">Mağaza sistemleri hesaplayıcı yükleniyor...</div>\n\n  </div>\n</div>";
 
 /* Fiyat teklifi PDF: hesaplayıcı sonucunu çizimler ve fiyat dökümüyle PDF dosyası olarak indirir (html2pdf).
@@ -2902,11 +2902,11 @@
       // L ayak / ters T ayak: kendi ayağı üstünde durur; yere, tavana ya da duvara monte edilmez.
       // Ayakta durması için yan yana dikmeler altta ve üstte bağlantı profiliyle birbirine bağlanır.
       // ayakOn: ayağın dikmeden öne uzunluğu, ayakArka: arkaya uzunluğu (T ayakta), kulak: dikmenin duvara uzaklığı
-      LA: { ad: "L ayak", fiyat: 1500, taban: 0, boy: 200, kulak: 5, serbest: true, ayakOn: 40, ayakArka: 0 },
-      TA: { ad: "Ters T ayak", fiyat: 1500, taban: 0, boy: 200, kulak: 20, serbest: true, ayakOn: 40, ayakArka: 20 }
+      LA: { ad: "L ayak", fiyat: 1500, taban: 0, boy: 200, kulak: 5, serbest: true, ayakOn: 30, ayakArka: 0 },
+      TA: { ad: "Ters T ayak", fiyat: 1500, taban: 0, boy: 200, kulak: 30, serbest: true, ayakOn: 30, ayakArka: 30 }
     },
     kulakSayisi: 2,
-    baglanti: { ad: "Alt-üst bağlantı profili", fiyat: null, alt: 8, kalinlik: 3 },   // L / T ayaklarda dikmeler arası; fiyatı henüz yok
+    baglanti: { ad: "Alt-üst bağlantı profili", fiyat: 500, alt: 8, kalinlik: 3 },   // L / T ayaklarda dikmeler arası; 60 ya da 90 cm aynı fiyat
     kapiGenisligi: 100,
     fiyatPayi: 15          // en az boşluktan en fazla bu kadar fazla boşlukla daha az sistem kurulabiliyorsa az sistem seçilir
   };
