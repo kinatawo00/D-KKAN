@@ -2923,15 +2923,21 @@
     // (altına dolap / çekmece konabilsin diye). C dikme fiyatı henüz yok (null: "Fiyat sorunuz").
     dikmeler: {
       F: { ad: "F dikme", fiyat: 1500, taban: 0,  boy: 200, kulak: 10 },
-      C: { ad: "C dikme", fiyat: null, taban: 60, boy: 200, kulak: 10 },
+      C: { ad: "C dikme", fiyat: 1500, taban: 60, boy: 200, kulak: 10 },
       // yer-tavan: 30x30 ya da 40x40 profil; alt ucu zemine, üst ucu tavana sabitlenir (duvara kulak yok).
       // boy: askı / raf kullanım yüksekliği; dikmenin kendisi tavan yüksekliği kadardır. Fiyatı henüz yok.
-      YT: { ad: "Yer-tavan dikme", fiyat: null, taban: 0, boy: 200, kulak: 10, yerTavan: true },
+      YT: { ad: "Yer-tavan dikme", fiyat: 1500, taban: 0, boy: 200, kulak: 10, yerTavan: true },
       // bükümlü F: 25x25 ya da 30x30 yuvarlak profil; alt ucu zemine basar, üst ucu bükülerek duvara monte edilir.
       // kulak: büküm ile dikmenin duvara uzaklığı. Fiyatı henüz yok.
-      BF: { ad: "Bükümlü F dikme", fiyat: null, taban: 0, boy: 220, kulak: 15, bukumlu: true, profiller: [25, 30] }
+      BF: { ad: "Bükümlü F dikme", fiyat: 1500, taban: 0, boy: 220, kulak: 15, bukumlu: true, profiller: [25, 30] },
+      // L ayak / ters T ayak: kendi ayağı üstünde durur; yere, tavana ya da duvara monte edilmez.
+      // Ayakta durması için yan yana dikmeler altta ve üstte bağlantı profiliyle birbirine bağlanır.
+      // ayakOn: ayağın dikmeden öne uzunluğu, ayakArka: arkaya uzunluğu (T ayakta), kulak: dikmenin duvara uzaklığı
+      LA: { ad: "L ayak", fiyat: 1500, taban: 0, boy: 200, kulak: 5, serbest: true, ayakOn: 40, ayakArka: 0 },
+      TA: { ad: "Ters T ayak", fiyat: 1500, taban: 0, boy: 200, kulak: 20, serbest: true, ayakOn: 40, ayakArka: 20 }
     },
     kulakSayisi: 2,
+    baglanti: { ad: "Alt-üst bağlantı profili", fiyat: null, alt: 8, kalinlik: 3 },   // L / T ayaklarda dikmeler arası; fiyatı henüz yok
     kapiGenisligi: 100,
     fiyatPayi: 15          // en az boşluktan en fazla bu kadar fazla boşlukla daha az sistem kurulabiliyorsa az sistem seçilir
   };
@@ -3060,7 +3066,8 @@
       return '<div class="mg-dg" id="mg-dk' + tp + '"><h4>' + A.ad + (A.taban ? " (yerden " + A.taban + " cm yüksekte)" : "") + '</h4><div class="mg-g">' +
         '<label class="mg-f">' + (A.yerTavan ? "Askı / raf kullanım yüksekliği (cm)" : A.ad + " boyu (cm)") + '<input type="number" inputmode="numeric" min="0" data-dk="' + tp + '|boy" value="' + A.boy + '"></label>' +
         '<label class="mg-f">Profil<select data-dk="' + tp + '|profil">' + (A.profiller || AYAR.profiller).map(function (p) { return '<option value="' + p + '">' + profAd(tp, p) + "</option>"; }).join("") + "</select></label>" +
-        '<label class="mg-f">' + (A.yerTavan ? "Dikmenin duvara uzaklığı (cm)" : A.bukumlu ? "Büküm: duvara uzaklık (cm)" : "Kulak: duvara uzaklık (cm)") + '<input type="number" inputmode="numeric" min="0" data-dk="' + tp + '|kulak" value="' + A.kulak + '"></label></div>' +
+        '<label class="mg-f">' + (A.yerTavan || A.serbest ? "Dikmenin duvara uzaklığı (cm)" : A.bukumlu ? "Büküm: duvara uzaklık (cm)" : "Kulak: duvara uzaklık (cm)") + '<input type="number" inputmode="numeric" min="0" data-dk="' + tp + '|kulak" value="' + A.kulak + '"></label></div>' +
+        (A.serbest ? '<p class="mg-n">' + A.ad + " kendi ayağı üstünde durur; yere, tavana ya da duvara monte edilmez. Ayakta durması için yan yana dikmeler altta ve üstte bağlantı profiliyle birbirine bağlanır" + (A.ayakArka ? ". Ayak dikmenin hem önüne hem arkasına uzanır" : "") + ".</p>" : "") +
         (A.bukumlu ? '<p class="mg-n">Bükümlü F dikmenin alt ucu zemine basar, üst ucu bükülerek duvara monte edilir. Yuvarlak profildir.</p>' : "") +
         (A.yerTavan ? '<p class="mg-n">Yer-tavan dikmenin alt ucu zemine, üst ucu tavana sabitlenir; dikme boyu tavan yüksekliği kadardır. Duvara kulak takılmaz.</p>' : "") +
         (A.taban ? '<p class="mg-n">C dikmeli üniteler, altına dolap / çekmece konabilmesi için her zaman yerden ' + A.taban + " cm yüksekte kurulur.</p>" : "") + "</div>";
@@ -3144,6 +3151,8 @@
   }
   function DT() { return Object.keys(AYAR.dikmeler); }
   function yt() { return !!AYAR.dikmeler[S.tip].yerTavan; }
+  function serbest() { return !!AYAR.dikmeler[S.tip].serbest; }
+  function ayakUc() { var A = AYAR.dikmeler[S.tip]; return { arka: Math.max(0, S.kulak - Math.min(A.ayakArka || 0, S.kulak)), on: S.kulak + pf() + (A.ayakOn || 0) }; }
   function bf() { return !!AYAR.dikmeler[S.tip].bukumlu; }
   function bukumR() { return S.kulak + pf() / 2; }                 // bükümlü dikmenin büküm yarıçapı (dikme ekseninden duvara)
   function profAd(tp, p) { return p + "×" + p + " mm" + (AYAR.dikmeler[tp].bukumlu ? " yuvarlak" : ""); }
@@ -3294,12 +3303,13 @@
   function carpan() { return AYAR.kaplamalar[S.kaplama].carpan; }
   function toplam(yer) {
     var n = 0, dikme = 0, ad = { ab1: {}, ub1: {}, raf: {} }, baston = 0, kanca = 0, kol = 0, modelSay = {}, cesan = {}, kubbe = {};
-    var dkSay = {}; DT().forEach(function (k) { dkSay[k] = 0; });
+    var bag = {}, dkSay = {}; DT().forEach(function (k) { dkSay[k] = 0; });
     yer.forEach(function (d, di) {
       var sira = 0, tp = S.duvarlar[di].tip;
       d.forEach(function (p) {
         if (!p.u.length) return;
         n += p.u.length; dikme += p.u.length + 1; dkSay[tp] += p.u.length + 1;
+        if (AYAR.dikmeler[tp].serbest) p.u.forEach(function (u) { bag[u.g] = (bag[u.g] || 0) + 2; });
         p.u.forEach(function (u) {
           var m = UP(u.m);
           if (cesanVar(sira)) cesan[u.g] = (cesan[u.g] || 0) + 1;
@@ -3316,10 +3326,11 @@
     DT().forEach(function (tp) {
       if (!dkSay[tp]) return;
       var A = AYAR.dikmeler[tp], d = S.dikme[tp];
-      satir.push({ ad: A.ad, not: profAd(tp, d.profil) + ", " + (A.yerTavan ? "yerden tavana " + cm(S.tavan) + " cm, kullanım " + cm(d.boy) + " cm, duvara " + cm(d.kulak) + " cm" : cm(d.boy) + " cm boy, " + (A.bukumlu ? "büküm " : "kulak ") + cm(d.kulak) + " cm") + (A.taban ? ", yerden " + A.taban + " cm" : "") + " · " + kp, adet: dkSay[tp], fiyat: A.fiyat === null ? null : A.fiyat * c });
+      satir.push({ ad: A.ad, not: profAd(tp, d.profil) + ", " + (A.yerTavan ? "yerden tavana " + cm(S.tavan) + " cm, kullanım " + cm(d.boy) + " cm, duvara " + cm(d.kulak) + " cm" : cm(d.boy) + " cm boy, " + (A.bukumlu ? "büküm " : "kulak ") + cm(d.kulak) + " cm") + (A.taban ? ", yerden " + A.taban + " cm" : "") + (A.serbest ? ", ayak " + (A.ayakArka ? A.ayakArka + " cm arka + " : "") + A.ayakOn + " cm ön" : "") + " · " + kp, adet: dkSay[tp], fiyat: A.fiyat === null ? null : A.fiyat * c });
     });
     if (dagilim && satir.length) satir[0].not += "<br>Üniteler: " + dagilim;
     var olc = G().slice().sort(function (a, b) { return a - b; });
+    olc.forEach(function (g) { if (bag[g]) satir.push({ ad: AYAR.baglanti.ad + " " + g + " cm", not: "L / T ayaklı dikmeleri altta ve üstte birbirine bağlar · " + kp, adet: bag[g], fiyat: AYAR.baglanti.fiyat === null ? null : AYAR.baglanti.fiyat * c }); });
     olc.forEach(function (g) { if (ad.ab1[g]) satir.push({ ad: "AB1 borusu " + g + " cm", not: kp, adet: ad.ab1[g], fiyat: F.ab1 * c }); });
     olc.forEach(function (g) { if (ad.ub1[g]) satir.push({ ad: "UB1 borusu " + g + " cm", not: kp, adet: ad.ub1[g], fiyat: F.ub1 * c }); });
     if (baston) satir.push({ ad: "Baston (düz, " + O.baston + " cm)", not: kp, adet: baston, fiyat: F.baston * c });
@@ -3413,7 +3424,8 @@
           });
         });
         kz.dikmeler.forEach(function (x) {
-          s += line(P2(x + pf() / 2, 0)[0], P2(x + pf() / 2, 0)[1], P2(x + pf() / 2, S.kulak)[0], P2(x + pf() / 2, S.kulak)[1], "#6b7178", 1.4);
+          if (serbest()) { var au = ayakUc(); s += line(P2(x + pf() / 2, au.arka)[0], P2(x + pf() / 2, au.arka)[1], P2(x + pf() / 2, au.on)[0], P2(x + pf() / 2, au.on)[1], mr[0], 2.4); }
+          else s += line(P2(x + pf() / 2, 0)[0], P2(x + pf() / 2, 0)[1], P2(x + pf() / 2, S.kulak)[0], P2(x + pf() / 2, S.kulak)[1], "#6b7178", 1.4);
           var q = [P2(x, S.kulak), P2(x + pf(), S.kulak), P2(x + pf(), z0), P2(x, z0)];
           s += poly(q, mr[0], kenarCizgi());
         });
@@ -3542,9 +3554,9 @@
       var hd = m(0, 166); o += '<ellipse cx="' + r1(hd[0]) + '" cy="' + r1(hd[1]) + '" rx="9" ry="11.5" fill="#f4f1ec" stroke="#ada69c" stroke-width=".8"/>';
       return o;
     }
-    var sistemler = [], dikmeler = [];
+    var sistemler = [], dikmeler = [], ciftler = [];
     var sira = 0;
-    y.forEach(function (pp, pi) { var kz = konumlar(pp); kz.sistemler.forEach(function (u) { u.p = pi; u.no = ++sira; }); sistemler = sistemler.concat(kz.sistemler); dikmeler = dikmeler.concat(kz.dikmeler); });
+    y.forEach(function (pp, pi) { var kz = konumlar(pp); kz.sistemler.forEach(function (u) { u.p = pi; u.no = ++sira; }); sistemler = sistemler.concat(kz.sistemler); dikmeler = dikmeler.concat(kz.dikmeler); for (var dj = 1; dj < kz.dikmeler.length; dj++) ciftler.push([kz.dikmeler[dj - 1], kz.dikmeler[dj]]); });
     // çesan arkalık paneller: dikmelerin arkasında, duvarın önünde; çerçeve + tel örgü (baklava ya da 5x5 kare)
     if (S.cesan !== "yok") {
       var dA = AYAR.cesanlar[S.cesan], dz = Math.max(1, S.kulak - 2), dH0 = dA.alt, dH1 = Math.max(dH0 + 20, S.boy - dA.ust), cr = dA.cerceve;
@@ -3567,7 +3579,25 @@
       s += yazi(tm[0], tm[1], "yerden " + S.taban + " cm · dolap / çekmece alanı", fs * 0.7, "#999", ' text-anchor="middle"');
     }
     // kulaklar (duvara bağlantı): F dikmede iki küçük kulak, C dikmede üst ve alt uçta duvara giden kollar
+    if (serbest()) {   // L / T ayak: dikmeler arasında alt ve üst bağlantı profilleri (dikmenin arka yüzünde)
+      var BG = AYAR.baglanti, bk = BG.kalinlik;
+      ciftler.forEach(function (c2) {
+        [BG.alt, S.boy - bk / 2 - 2].forEach(function (h) {
+          var a = c2[0] + p, b = c2[1], zb = S.kulak + p * 0.3;
+          s += poly([pr(a, h + bk / 2, zb), pr(b, h + bk / 2, zb), pr(b, h + bk / 2, zb + p * 0.4), pr(a, h + bk / 2, zb + p * 0.4)], mr[1], kc);
+          s += poly([pr(a, h + bk / 2, zb + p * 0.4), pr(b, h + bk / 2, zb + p * 0.4), pr(b, h - bk / 2, zb + p * 0.4), pr(a, h - bk / 2, zb + p * 0.4)], mr[0], kc);
+        });
+      });
+    }
     dikmeler.forEach(function (x) {
+      if (serbest()) {   // ayak: zeminde dikmeden öne (T ayakta arkaya da) uzanan kutu profil
+        var au = ayakUc(), ah = 4;
+        s += poly([pr(x, ah, au.arka), pr(x + p, ah, au.arka), pr(x + p, ah, au.on), pr(x, ah, au.on)], mr[1], kc);
+        s += poly([pr(x + p, ah, au.on), pr(x + p, ah, au.arka), pr(x + p, 0, au.arka), pr(x + p, 0, au.on)], mr[2], kc);
+        s += poly([pr(x, ah, au.on), pr(x + p, ah, au.on), pr(x + p, 0, au.on), pr(x, 0, au.on)], mr[0], kc);
+        [au.on - 4, au.arka + 4].forEach(function (zz, ii) { if (ii && !AYAR.dikmeler[S.tip].ayakArka) return; var ap = pr(x + p / 2, 0, zz); s += rect(ap[0] - 2.5, ap[1], 5, 1.8, "#2b2d30"); });
+        return;
+      }
       if (bf()) return;   // bükümlü: duvar bağlantısı dikmenin kendi büküm ucunda (aşağıda)
       if (yt()) {   // yer-tavan: zemine ve tavana vidalanan taban plakaları
         var tv = S.tavan, pw = p + 4;
@@ -3697,7 +3727,7 @@
     if (dikmeler.length) {
       var hx = fs * 1.6, ht = pr(0, dkBoy(), D)[1], hb = pr(0, 0, D)[1];
       s += line(hx, ht, hx, hb, "#e2701f", r1(fs / 10));
-      s += yazi(hx - fs * 0.35, (ht + hb) / 2, (yt() ? "yer-tavan dikme " + cm(dkBoy()) : bf() ? "bükümlü F dikme " + cm(S.boy) : S.tip + " dikme " + cm(S.boy)) + " cm", fs * 0.8, "#e2701f", ' text-anchor="middle" font-weight="700" transform="rotate(-90 ' + r1(hx - fs * 0.35) + " " + r1((ht + hb) / 2) + ')"');
+      s += yazi(hx - fs * 0.35, (ht + hb) / 2, (yt() ? "yer-tavan dikme " + cm(dkBoy()) : AYAR.dikmeler[S.tip].ad + " " + cm(S.boy)) + " cm", fs * 0.8, "#e2701f", ' text-anchor="middle" font-weight="700" transform="rotate(-90 ' + r1(hx - fs * 0.35) + " " + r1((ht + hb) / 2) + ')"');
     }
     svg.setAttribute("viewBox", "0 0 " + r1(L0 + W + D * kx + fs * 2) + " " + r1(dy2 + fs * 1.6));
     svg.innerHTML = s;
@@ -4078,7 +4108,11 @@
             return;
           }
           D3.kutu(x, x + p, S.kulak + zk, Z0, tb, tb + dkBoy(), metalM);
-          if (yt()) {
+          if (serbest()) {
+            var au3 = ayakUc(), xi = kz.dikmeler.indexOf(x), xn = kz.dikmeler[xi + 1], BG3 = AYAR.baglanti;
+            D3.kutu(x, x + p, au3.arka + zk, au3.on + zk, 0, 4, metalM);
+            if (xn !== undefined) [BG3.alt, S.boy - BG3.kalinlik / 2 - 2].forEach(function (h) { D3.kutu(x + p, xn, S.kulak + zk + p * 0.3, S.kulak + zk + p * 0.7, h - BG3.kalinlik / 2, h + BG3.kalinlik / 2, metalM); });
+          } else if (yt()) {
             D3.kutu(x - 2, x + p + 2, S.kulak + zk - 2, Z0 + 2, 0, 1.2, metalM);
             D3.kutu(x - 2, x + p + 2, S.kulak + zk - 2, Z0 + 2, S.tavan - 1.2, S.tavan, metalM);
           } else if (S.tip === "C") {
