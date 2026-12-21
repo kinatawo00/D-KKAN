@@ -3324,6 +3324,8 @@
         if (AYAR.dikmeler[tp].serbest) p.u.forEach(function (u) { bag[u.g] = (bag[u.g] || 0) + 2; });
         p.u.forEach(function (u) {
           var m = UP(u.m);
+          // kafes sistemde modelin kendi parçaları kafes fiyatına dahildir; yalnızca seçilen ekstralar (ekstra baston / kanca / üst raf) ayrıca sayılır
+          if (AYAR.dikmeler[tp].kafes) { var mb = MP(u.m); Object.keys(m).forEach(function (k) { m[k] -= mb[k]; }); }
           if (cesanVar(sira)) cesan[u.g] = (cesan[u.g] || 0) + 1;
           if (kubbeVar(sira)) kubbe[u.g] = (kubbe[u.g] || 0) + 1;
           sira++;
@@ -3337,7 +3339,7 @@
     var dagilim = Object.keys(AYAR.modeller).filter(function (k) { return modelSay[k]; }).map(function (k) { return modelSay[k] + " × " + AYAR.modeller[k].ad; }).join(", ");
     if (kafesSay) {
       var KA = AYAR.dikmeler.KF;
-      satir.push({ ad: "Kafes sistem", not: "60 × " + kafesD() + " × " + KA.boy + " cm, 40×40 mm profil, yan çerçeveler ortak · " + kp, adet: kafesSay, fiyat: KA.kafesFiyat * c });
+      satir.push({ ad: "Kafes sistem", not: "60 × " + kafesD() + " × " + KA.boy + " cm, 40×40 mm profil, yan çerçeveler ortak; seçilen modelin borusu, rafı ve kolları dahil · " + kp, adet: kafesSay, fiyat: KA.kafesFiyat * c });
       satir.push({ ad: "Kafes son ayak", not: "her kafes dizisinin sonundaki yan çerçeve · " + kp, adet: kafesDizi, fiyat: KA.sonAyak * c });
     }
     DT().forEach(function (tp) {
