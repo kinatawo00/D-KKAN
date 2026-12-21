@@ -5,9 +5,9 @@
     if (!kok) return;
     var ok = kok.dataset.ok;
     if (ok && ok !== "s") return;
-    if (ok === "s" && +kok.dataset.v > 29958398) return; // sayfa daha yeni: eski uygulama dokunmaz
+    if (ok === "s" && +kok.dataset.v > 29964068) return; // sayfa daha yeni: eski uygulama dokunmaz
     kok.dataset.ok = "1";
-    kok.dataset.v = "29958398";
+    kok.dataset.v = "29964068";
     kok.innerHTML = "<div id=\"raf-secim\">\n  <p class=\"rs-etiket\">Raf konfigüratörü</p>\n  <h2 class=\"rs-bas\">Kendi Rafını Kendin Hesapla</h2>\n  <p class=\"rs-alt\">İhtiyacınıza uygun raf sistemini seçin, ölçülerinizi belirleyin ve fiyatınızı anında hesaplayın.</p>\n  <div class=\"rs-kartlar\">\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"celik\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-celik.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Çelik Raf Hesapla</b>\n      <span class=\"rs-acik\">Arşiv, depo ve ev kullanımı için modüler, cıvatalı çelik raf sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"rack\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-rack.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Hafif Rack Hesapla</b>\n      <span class=\"rs-acik\">Yüksek taşıma kapasitesine sahip traversli depolama sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"market\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-market.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Market Rafı Hesapla</b>\n      <span class=\"rs-acik\">Market ve perakende alanları için modüler teşhir sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"magaza\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-magaza.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Mağaza Sistemleri</b>\n      <span class=\"rs-acik\">Giyim mağazaları ve butiklere özel modüler duvar sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n  </div>\n  <div class=\"rs-ust\" hidden><button type=\"button\" class=\"rs-geri\">&larr; Raf tipini değiştir</button><span class=\"rs-secili\"></span></div>\n  <div class=\"rs-panel\" data-panel=\"celik\" hidden>\n<div id=\"raf-hesap\">Raf hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"rack\" hidden>\n<div id=\"rack-hesap\">Hafif rack hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"market\" hidden>\n<div id=\"market-hesap\">Market rafı hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"magaza\" hidden>\n<div id=\"magaza-hesap\">Mağaza sistemleri hesaplayıcı yükleniyor...</div>\n\n  </div>\n</div>";
 
 /* Fiyat teklifi PDF: hesaplayıcı sonucunu çizimler ve fiyat dökümüyle PDF dosyası olarak indirir (html2pdf).
@@ -2892,7 +2892,10 @@
     // (altına dolap / çekmece konabilsin diye). C dikme fiyatı henüz yok (null: "Fiyat sorunuz").
     dikmeler: {
       F: { ad: "F dikme", fiyat: 1500, taban: 0,  boy: 200, kulak: 10 },
-      C: { ad: "C dikme", fiyat: null, taban: 60, boy: 200, kulak: 10 }
+      C: { ad: "C dikme", fiyat: null, taban: 60, boy: 200, kulak: 10 },
+      // yer-tavan: 30x30 ya da 40x40 profil; alt ucu zemine, üst ucu tavana sabitlenir (duvara kulak yok).
+      // boy: askı / raf kullanım yüksekliği; dikmenin kendisi tavan yüksekliği kadardır. Fiyatı henüz yok.
+      YT: { ad: "Yer-tavan dikme", fiyat: null, taban: 0, boy: 200, kulak: 10, yerTavan: true }
     },
     kulakSayisi: 2,
     kapiGenisligi: 100,
@@ -3018,12 +3021,13 @@
     '<div class="mg-k"><h3>3. Sistem seçenekleri</h3><div class="mg-g">' +
     '<label class="mg-f">Raf<select id="mg-rf">' + Object.keys(AYAR.raflar).map(function (k) { return '<option value="' + k + '">' + AYAR.raflar[k].ad + "</option>"; }).join("") + "</select></label>" +
     '<label class="mg-f">Kapıdan boşluk (cm)<input type="number" inputmode="numeric" min="0" id="mg-ke" value="' + V.kenar + '"></label>' +
-    '</div>' + ["F", "C"].map(function (tp) {
+    '</div>' + DT().map(function (tp) {
       var A = AYAR.dikmeler[tp];
       return '<div class="mg-dg" id="mg-dk' + tp + '"><h4>' + A.ad + (A.taban ? " (yerden " + A.taban + " cm yüksekte)" : "") + '</h4><div class="mg-g">' +
-        '<label class="mg-f">' + A.ad + ' boyu (cm)<input type="number" inputmode="numeric" min="0" data-dk="' + tp + '|boy" value="' + A.boy + '"></label>' +
+        '<label class="mg-f">' + (A.yerTavan ? "Askı / raf kullanım yüksekliği (cm)" : A.ad + " boyu (cm)") + '<input type="number" inputmode="numeric" min="0" data-dk="' + tp + '|boy" value="' + A.boy + '"></label>' +
         '<label class="mg-f">Profil<select data-dk="' + tp + '|profil">' + AYAR.profiller.map(function (p) { return '<option value="' + p + '">' + p + "×" + p + " mm</option>"; }).join("") + "</select></label>" +
-        '<label class="mg-f">Kulak: duvara uzaklık (cm)<input type="number" inputmode="numeric" min="0" data-dk="' + tp + '|kulak" value="' + A.kulak + '"></label></div>' +
+        '<label class="mg-f">' + (A.yerTavan ? "Dikmenin duvara uzaklığı (cm)" : "Kulak: duvara uzaklık (cm)") + '<input type="number" inputmode="numeric" min="0" data-dk="' + tp + '|kulak" value="' + A.kulak + '"></label></div>' +
+        (A.yerTavan ? '<p class="mg-n">Yer-tavan dikmenin alt ucu zemine, üst ucu tavana sabitlenir; dikme boyu tavan yüksekliği kadardır. Duvara kulak takılmaz.</p>' : "") +
         (A.taban ? '<p class="mg-n">C dikmeli üniteler, altına dolap / çekmece konabilmesi için her zaman yerden ' + A.taban + " cm yüksekte kurulur.</p>" : "") + "</div>";
     }).join("") + '<div class="mg-dg"><h4>Ekstralar (bütün ünitelere eklenir)</h4><div class="mg-g">' +
     '<label class="mg-f">Ekstra baston (AB1 borulu her üniteye)<input type="number" inputmode="numeric" min="0" max="20" id="mg-eb" value="0"></label>' +
@@ -3064,7 +3068,7 @@
     orta: [],                                  // orta alan: orta reyon ve eşek askılık
     engeller: [],                              // [{ duvar, tip, x: duvarın başından, g: genişlik, d: derinlik, h: yükseklik (diğer engel) }]
     duvarlar: [{ w: 400, tip: "F" }, { w: 300, tip: "F" }, { w: 400, tip: "F" }, { w: 300, tip: "F" }],
-    dikme: { F: { boy: AYAR.dikmeler.F.boy, profil: V.profil, kulak: AYAR.dikmeler.F.kulak }, C: { boy: AYAR.dikmeler.C.boy, profil: V.profil, kulak: AYAR.dikmeler.C.kulak } },
+    dikme: { F: { boy: AYAR.dikmeler.F.boy, profil: V.profil, kulak: AYAR.dikmeler.F.kulak }, C: { boy: AYAR.dikmeler.C.boy, profil: V.profil, kulak: AYAR.dikmeler.C.kulak }, YT: { boy: AYAR.dikmeler.YT.boy, profil: V.profil, kulak: AYAR.dikmeler.YT.kulak } },
     taban: 0, tip: "F",
     yer: null                                  // [duvar][parça] -> [{ g: genişlik, m: model }] (soldan sağa üniteler)
   };
@@ -3103,7 +3107,10 @@
     var tp = (S.duvarlar[i] && S.duvarlar[i].tip) || "F", d = S.dikme[tp];
     S.tip = tp; S.boy = d.boy; S.profil = d.profil; S.kulak = d.kulak; S.taban = AYAR.dikmeler[tp].taban;
   }
-  function kullanilan() { var l = []; for (var i = 0; i < S.duzen; i++) if (l.indexOf(S.duvarlar[i].tip) < 0) l.push(S.duvarlar[i].tip); return ["F", "C"].filter(function (k) { return l.indexOf(k) >= 0; }); }
+  function DT() { return Object.keys(AYAR.dikmeler); }
+  function yt() { return !!AYAR.dikmeler[S.tip].yerTavan; }
+  function dkBoy() { return yt() ? S.tavan : S.boy; }               // dikmenin gerçek boyu (yer-tavanda tavana kadar)
+  function kullanilan() { var l = []; for (var i = 0; i < S.duzen; i++) if (l.indexOf(S.duvarlar[i].tip) < 0) l.push(S.duvarlar[i].tip); return DT().filter(function (k) { return l.indexOf(k) >= 0; }); }
   function pf() { return S.profil / 10; }                         // dikme kalınlığı (cm)
   function onDerinlik() { return Math.max(O.ubKol, O.abKol + O.baston); }   // dikmeden öne en uzun çıkıntı
   function bos() { var z = {}; G().forEach(function (g) { z[g] = 0; }); return z; }
@@ -3249,7 +3256,7 @@
   function carpan() { return AYAR.kaplamalar[S.kaplama].carpan; }
   function toplam(yer) {
     var n = 0, dikme = 0, ad = { ab1: {}, ub1: {}, raf: {} }, baston = 0, kanca = 0, kol = 0, modelSay = {}, cesan = {}, kubbe = {};
-    var dkSay = { F: 0, C: 0 };
+    var dkSay = {}; DT().forEach(function (k) { dkSay[k] = 0; });
     yer.forEach(function (d, di) {
       var sira = 0, tp = S.duvarlar[di].tip;
       d.forEach(function (p) {
@@ -3268,10 +3275,10 @@
     });
     var c = carpan(), kp = AYAR.kaplamalar[S.kaplama].ad, rf = AYAR.raflar[S.raf], F = AYAR.fiyat, satir = [];
     var dagilim = Object.keys(AYAR.modeller).filter(function (k) { return modelSay[k]; }).map(function (k) { return modelSay[k] + " × " + AYAR.modeller[k].ad; }).join(", ");
-    ["F", "C"].forEach(function (tp) {
+    DT().forEach(function (tp) {
       if (!dkSay[tp]) return;
       var A = AYAR.dikmeler[tp], d = S.dikme[tp];
-      satir.push({ ad: A.ad, not: d.profil + "×" + d.profil + " mm, " + cm(d.boy) + " cm boy, kulak " + cm(d.kulak) + " cm" + (A.taban ? ", yerden " + A.taban + " cm" : "") + " · " + kp, adet: dkSay[tp], fiyat: A.fiyat === null ? null : A.fiyat * c });
+      satir.push({ ad: A.ad, not: d.profil + "×" + d.profil + " mm, " + (A.yerTavan ? "yerden tavana " + cm(S.tavan) + " cm, kullanım " + cm(d.boy) + " cm, duvara " + cm(d.kulak) + " cm" : cm(d.boy) + " cm boy, kulak " + cm(d.kulak) + " cm") + (A.taban ? ", yerden " + A.taban + " cm" : "") + " · " + kp, adet: dkSay[tp], fiyat: A.fiyat === null ? null : A.fiyat * c });
     });
     if (dagilim && satir.length) satir[0].not += "<br>Üniteler: " + dagilim;
     var olc = G().slice().sort(function (a, b) { return a - b; });
@@ -3522,6 +3529,14 @@
     }
     // kulaklar (duvara bağlantı): F dikmede iki küçük kulak, C dikmede üst ve alt uçta duvara giden kollar
     dikmeler.forEach(function (x) {
+      if (yt()) {   // yer-tavan: zemine ve tavana vidalanan taban plakaları
+        var tv = S.tavan, pw = p + 4;
+        s += poly([pa(x - 2, 0, z0 + 2), pa(x - 2 + pw, 0, z0 + 2), pa(x - 2 + pw, 0, S.kulak - 2), pa(x - 2, 0, S.kulak - 2)], mr[2], kc);
+        s += poly([pa(x - 2, 1.2, z0 + 2), pa(x - 2 + pw, 1.2, z0 + 2), pa(x - 2 + pw, 0, z0 + 2), pa(x - 2, 0, z0 + 2)], mr[0], kc);
+        s += poly([pa(x - 2, tv, z0 + 2), pa(x - 2 + pw, tv, z0 + 2), pa(x - 2 + pw, tv, S.kulak - 2), pa(x - 2, tv, S.kulak - 2)], mr[2], kc);
+        s += poly([pa(x - 2, tv, z0 + 2), pa(x - 2 + pw, tv, z0 + 2), pa(x - 2 + pw, tv - 1.2, z0 + 2), pa(x - 2, tv - 1.2, z0 + 2)], mr[0], kc);
+        return;
+      }
       if (S.tip === "C") {
         [S.boy - p, 0].forEach(function (h) {
           s += poly([pr(x, h, z0), pr(x + p, h, z0), pr(x + p, h, 0), pr(x, h, 0)], mr[2]);
@@ -3538,9 +3553,10 @@
     });
     // dikmeler (F ya da C: önden görünen dikey profil aynı)
     dikmeler.forEach(function (x) {
-      s += poly([pr(x + p, 0, z0), pr(x + p, 0, S.kulak), pr(x + p, S.boy, S.kulak), pr(x + p, S.boy, z0)], mr[2]);
-      s += poly([pr(x, 0, z0), pr(x + p, 0, z0), pr(x + p, S.boy, z0), pr(x, S.boy, z0)], "url(#mg-gm" + id + ")", kc);
-      for (var h = 6; h < S.boy - 4; h += 5) {
+      var db = dkBoy();
+      s += poly([pr(x + p, 0, z0), pr(x + p, 0, S.kulak), pr(x + p, db, S.kulak), pr(x + p, db, z0)], mr[2]);
+      s += poly([pr(x, 0, z0), pr(x + p, 0, z0), pr(x + p, db, z0), pr(x, db, z0)], "url(#mg-gm" + id + ")", kc);
+      for (var h = 6; h < db - 4; h += 5) {
         var hp = pr(x, h, z0);
         s += rect(hp[0] + p * 0.2, hp[1] - 2.6, Math.max(0.6, p * 0.18), 2.6, mr[3], ' rx=".3"');
         s += rect(hp[0] + p * 0.62, hp[1] - 2.6, Math.max(0.6, p * 0.18), 2.6, mr[3], ' rx=".3"');
@@ -3622,9 +3638,9 @@
     s += line(a, dy2, b, dy2, "#999", r1(fs / 14));
     s += yazi((a + b) / 2, dy2 + fs * 1.05, (i + 1) + ". duvar " + cm(W) + " cm", fs * 0.8, "#666", ' text-anchor="middle"');
     if (dikmeler.length) {
-      var hx = fs * 1.6, ht = pr(0, S.boy, D)[1], hb = pr(0, 0, D)[1];
+      var hx = fs * 1.6, ht = pr(0, dkBoy(), D)[1], hb = pr(0, 0, D)[1];
       s += line(hx, ht, hx, hb, "#e2701f", r1(fs / 10));
-      s += yazi(hx - fs * 0.35, (ht + hb) / 2, S.tip + " dikme " + cm(S.boy) + " cm", fs * 0.8, "#e2701f", ' text-anchor="middle" font-weight="700" transform="rotate(-90 ' + r1(hx - fs * 0.35) + " " + r1((ht + hb) / 2) + ')"');
+      s += yazi(hx - fs * 0.35, (ht + hb) / 2, (yt() ? "yer-tavan dikme " + cm(dkBoy()) : S.tip + " dikme " + cm(S.boy)) + " cm", fs * 0.8, "#e2701f", ' text-anchor="middle" font-weight="700" transform="rotate(-90 ' + r1(hx - fs * 0.35) + " " + r1((ht + hb) / 2) + ')"');
     }
     svg.setAttribute("viewBox", "0 0 " + r1(L0 + W + D * kx + fs * 2) + " " + r1(dy2 + fs * 1.6));
     svg.innerHTML = s;
@@ -3636,7 +3652,7 @@
     for (var i = 0; i < S.duzen; i++) {
       html += '<div class="mg-dg"><h4>' + (i + 1) + '. Duvar</h4><div class="mg-g">' +
         '<label class="mg-f">Duvar uzunluğu (cm)<input type="number" inputmode="numeric" min="0" data-dw="' + i + '" value="' + S.duvarlar[i].w + '"></label>' +
-        '<label class="mg-f">Dikme sistemi<select data-dt="' + i + '">' + ["F", "C"].map(function (tp) {
+        '<label class="mg-f">Dikme sistemi<select data-dt="' + i + '">' + DT().map(function (tp) {
           var A = AYAR.dikmeler[tp];
           return '<option value="' + tp + '"' + (S.duvarlar[i].tip === tp ? " selected" : "") + ">" + A.ad + (A.taban ? " (yerden " + A.taban + " cm)" : "") + "</option>";
         }).join("") + "</select></label></div></div>";
@@ -3724,9 +3740,9 @@
     var uyari = kU.concat(ortaYerlestir());
     planCiz(yer);
     kullanilan().forEach(function (tp) {
-      if (S.dikme[tp].boy + AYAR.dikmeler[tp].taban > S.tavan) uyari.push(AYAR.dikmeler[tp].ad + (AYAR.dikmeler[tp].taban ? " (yerden " + AYAR.dikmeler[tp].taban + " cm ile birlikte)" : "") + " tavan yüksekliğini aşıyor.");
+      if (S.dikme[tp].boy + AYAR.dikmeler[tp].taban > S.tavan - (AYAR.dikmeler[tp].yerTavan ? 10 : 0)) uyari.push(AYAR.dikmeler[tp].ad + (AYAR.dikmeler[tp].taban ? " (yerden " + AYAR.dikmeler[tp].taban + " cm ile birlikte)" : "") + " tavan yüksekliğini aşıyor.");
     });
-    ["F", "C"].forEach(function (tp) { $("mg-dk" + tp).style.display = kullanilan().indexOf(tp) >= 0 ? "" : "none"; });
+    DT().forEach(function (tp) { $("mg-dk" + tp).style.display = kullanilan().indexOf(tp) >= 0 ? "" : "none"; });
     S.engeller.forEach(function (e, j) {
       if (e.duvar < S.duzen && e.x + e.g > S.duvarlar[e.duvar].w) uyari.push((j + 1) + ". engel (" + AYAR.engelTipleri[e.tip].ad + ") duvarın dışına taşıyor; konumunu ve genişliğini kontrol edin.");
     });
@@ -3777,7 +3793,7 @@
     var satirlar = ["Merhaba, mağaza sistemleri hesaplama sayfasından yazıyorum.",
       "Üniteler: " + (t.dagilim || "-"),
       "Düzen: " + duzenAdi() + " · Tavan: " + cm(S.tavan) + " cm",
-      kullanilan().map(function (tp) { var d = S.dikme[tp], A = AYAR.dikmeler[tp]; return A.ad + ": " + cm(d.boy) + " cm boy, " + d.profil + "×" + d.profil + " mm profil, kulak " + cm(d.kulak) + " cm" + (A.taban ? ", yerden " + A.taban + " cm" : ""); }).join(" · "),
+      kullanilan().map(function (tp) { var d = S.dikme[tp], A = AYAR.dikmeler[tp]; return A.ad + ": " + (A.yerTavan ? "yerden tavana " + cm(S.tavan) + " cm, kullanım " + cm(d.boy) + " cm" : cm(d.boy) + " cm boy") + ", " + d.profil + "×" + d.profil + " mm profil, kulak " + cm(d.kulak) + " cm" + (A.taban ? ", yerden " + A.taban + " cm" : ""); }).join(" · "),
       "Metal aksam rengi: " + AYAR.kaplamalar[S.kaplama].ad + " · Raf: " + AYAR.raflar[S.raf].ad + " (" + AYAR.rafRenkleri[S.rafRenk].ad + ")" +
         (S.cesan !== "yok" || S.kubbe !== "yok" ? " · Dekor rengi: " + AYAR.kaplamalar[S.dekorKaplama].ad : "")];
     if (S.kapi.duvar >= 0 && S.kapi.duvar < S.duzen && S.podyum) satirlar.push("Kapı duvarı (" + (S.kapi.duvar + 1) + ". duvar): raf sistemi yok, podyum ve cansız manken alanı");
@@ -3987,8 +4003,11 @@
       yer[k].forEach(function (pp) {
         var zk = pp.zk || 0, kz = konumlar(pp), Z0 = z0 + zk;
         kz.dikmeler.forEach(function (x) {
-          D3.kutu(x, x + p, S.kulak + zk, Z0, tb, tb + S.boy, metalM);
-          if (S.tip === "C") {
+          D3.kutu(x, x + p, S.kulak + zk, Z0, tb, tb + dkBoy(), metalM);
+          if (yt()) {
+            D3.kutu(x - 2, x + p + 2, S.kulak + zk - 2, Z0 + 2, 0, 1.2, metalM);
+            D3.kutu(x - 2, x + p + 2, S.kulak + zk - 2, Z0 + 2, S.tavan - 1.2, S.tavan, metalM);
+          } else if (S.tip === "C") {
             D3.kutu(x, x + p, zk, S.kulak + zk, tb + S.boy - p, tb + S.boy, metalM);
             D3.kutu(x, x + p, zk, S.kulak + zk, tb, tb + p, metalM);
           } else {
