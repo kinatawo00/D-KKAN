@@ -3457,7 +3457,8 @@
       return seviyeler(adet, Math.max(30, S.boy * 0.2), S.boy - 20);
     }
     return {
-      ub: boruSeviye(m.ub1, hUB),
+      // raflı askıda (1 raf + 1 UB1) UB1 borusu rafın hemen altına gelir
+      ub: m.raf === 1 && m.ub1 === 1 ? [hRaf - 6] : boruSeviye(m.ub1, hUB),
       ab: boruSeviye(m.ab1, hAB),
       raf: !m.raf ? [] : m.raf === 1 ? [hRaf] : seviyeler(m.raf, 12, S.boy - 25)
     };
