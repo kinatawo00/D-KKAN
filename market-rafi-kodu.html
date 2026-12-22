@@ -187,14 +187,8 @@
     '<div class="mk-t"><div><div class="lb">Toplam (KDV dahil)</div><div class="big" id="mk-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="mk-btn"><button type="button" class="mk-pdf" id="mk-pdf">PDF olarak indir</button>' +
     '<button type="button" class="mk-wa" id="mk-wa">WhatsApp ile sipariş ver</button></div></div></div>';
-  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
-  (function () {
-    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("mk-k"); });
-    if (kk[2]) R.insertBefore(kk[2], kk[0]);
-    [].filter.call(R.children, function (e) { return e.classList.contains("mk-k"); }).forEach(function (e, n) {
-      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
-    });
-  })();
+  // yerleşim çizimi: sayfa kaydırılınca yanda küçük, taşınabilir bir pencerede de görünür
+  if (window.AcarRafOrtak && window.AcarRafOrtak.mini) window.AcarRafOrtak.mini(R, "mk-ws");
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }

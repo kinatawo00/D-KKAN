@@ -714,6 +714,114 @@
     return V;
   };
 
+  // ---- KÜÇÜK YERLEŞİM PENCERESİ
+  // Yerleşim çizimi ekranda görünmezken yanda küçük bir pencerede kopyası gösterilir.
+  // Pencere ekranla birlikte gelir (sabit konum), başlığından tutulup taşınır, küçültülebilir; konumu tarayıcıda hatırlanır.
+  O.mini = function (R, wsId) {
+    var ws = document.getElementById(wsId);
+    if (!ws || ws.dataset.mini) return;
+    ws.dataset.mini = "1";
+    if (!document.getElementById("ar-mini-css")) {
+      var st = document.createElement("style");
+      st.id = "ar-mini-css";
+      st.textContent = [
+        ".ar-mini{position:fixed;z-index:9990;right:16px;bottom:96px;width:340px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #d9d4ca;border-radius:14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.35);font-family:inherit;color:#1b1b1b;overflow:hidden;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}",
+        ".ar-mini.ac{opacity:1;transform:none;pointer-events:auto}",
+        ".ar-mini-b{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;background:#2c322f;color:#fff;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}",
+        ".ar-mini.tas .ar-mini-b{cursor:grabbing}",
+        ".ar-mini-b b{flex:1;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}",
+        ".ar-mini-b b:before{content:'';width:14px;height:10px;background:radial-gradient(circle,#fff 1px,transparent 1.4px) 0 0/5px 5px;opacity:.6}",
+        ".ar-mini-b button{width:30px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:7px;background:rgba(255,255,255,.12);color:#fff;font-size:15px;line-height:1;cursor:pointer}",
+        ".ar-mini-b button:hover{background:#e2701f}",
+        ".ar-mini-i{max-height:48vh;overflow:auto;padding:6px;background:#f6f6f6;cursor:pointer}",
+        ".ar-mini-i svg{display:block;width:100%;height:auto;pointer-events:none;margin:0 0 6px;background:#fff;border-radius:8px}",
+        ".ar-mini-i svg:last-child{margin-bottom:0}",
+        ".ar-mini.kucuk .ar-mini-i{display:none}",
+        "@media (max-width:760px){.ar-mini{width:min(62vw,300px);bottom:84px;right:auto;left:10px}.ar-mini-i{max-height:38vh}}"
+      ].join("");
+      document.head.appendChild(st);
+    }
+    var bas = ws.closest("section, div[class$='-k']") || ws.parentNode;
+    var h3 = bas.querySelector("h3"), ad = h3 ? h3.textContent.replace(/^\d+\.\s*/, "") : "Yerleşim";
+    var M = document.createElement("div");
+    M.className = "ar-mini";
+    M.setAttribute("role", "region");
+    M.setAttribute("aria-label", ad + " (küçük pencere)");
+    M.innerHTML = '<div class="ar-mini-b"><b>' + ad + '</b><button type="button" data-k="git" title="Yerleşime git" aria-label="Yerleşime git">↑</button><button type="button" data-k="kc" title="Küçült / büyüt" aria-label="Küçült / büyüt">–</button><button type="button" data-k="kp" title="Kapat" aria-label="Kapat">×</button></div><div class="ar-mini-i" title="Yerleşime gitmek için tıklayın"></div>';
+    document.body.appendChild(M);
+    var ic = M.querySelector(".ar-mini-i"), kb = M.querySelector('[data-k="kc"]');
+    function oku(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+    function yaz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    var kapali = false;
+    function sinirla(x, y) {
+      var w = M.offsetWidth, h = M.offsetHeight;
+      return [Math.max(4, Math.min(innerWidth - w - 4, x)), Math.max(4, Math.min(innerHeight - Math.min(h, 60) - 4, y))];
+    }
+    function konumla(x, y) { var c = sinirla(x, y); M.style.left = c[0] + "px"; M.style.top = c[1] + "px"; M.style.right = "auto"; M.style.bottom = "auto"; }
+    var kn = oku("arMiniKonum");
+    if (oku("arMiniKucuk")) { M.classList.add("kucuk"); kb.textContent = "+"; }
+    // kopyala: çizimdeki svg'ler (her duvar ayrı) pencereye alınır
+    var bekle = 0;
+    function kopyala() {
+      bekle = 0;
+      var l = ws.querySelectorAll("svg"), h = "";
+      for (var i = 0; i < l.length; i++) if (l[i].getAttribute("viewBox") && !l[i].closest("button")) h += l[i].outerHTML;
+      ic.innerHTML = h.replace(/ id="[^"]*"/g, "");
+    }
+    new MutationObserver(function () { if (!bekle) bekle = requestAnimationFrame(kopyala); }).observe(ws, { childList: true, subtree: true, attributes: true, characterData: true });
+    kopyala();
+    setTimeout(function () { kontrol(); }, 300);
+    // görünürlük: hesaplayıcı açıkken ve çizim ekranda (büyük kısmı) görünmüyorken
+    function kontrol() {
+      // çizimlerden biri ekranda yeterince görünüyorsa pencereye gerek yok
+      var l = ws.querySelectorAll("svg[viewBox]"), disarda = true;
+      for (var i = 0; i < l.length; i++) {
+        var r = l[i].getBoundingClientRect(), g = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+        if (r.height > 40 && g > Math.min(r.height * 0.5, innerHeight * 0.35)) { disarda = false; break; }
+      }
+      if (!disarda) kapali = false;        // kapatılan pencere, çizime geri dönülüp tekrar uzaklaşınca yeniden açılır
+      var acik = !kapali && disarda && R.offsetParent !== null && ic.innerHTML;
+      if (acik && kn && !M.style.left) konumla(kn[0], kn[1]);
+      M.classList.toggle("ac", !!acik);
+    }
+    var kb2 = 0;
+    function planla() { if (!kb2) kb2 = requestAnimationFrame(function () { kb2 = 0; kontrol(); }); }
+    addEventListener("scroll", planla, { passive: true });
+    addEventListener("resize", function () { if (M.style.left) konumla(parseFloat(M.style.left), parseFloat(M.style.top)); planla(); });
+    setInterval(kontrol, 800);
+    function git() { (bas.scrollIntoView ? bas : ws).scrollIntoView({ behavior: "smooth", block: "start" }); }
+    ic.addEventListener("click", git);
+    M.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b || TS.oynadi) return;
+      if (b.dataset.k === "git") git();
+      else if (b.dataset.k === "kp") { kapali = true; M.classList.remove("ac"); }
+      else { var k = M.classList.toggle("kucuk"); b.textContent = k ? "+" : "–"; yaz("arMiniKucuk", k); }
+    });
+    // sürükle-bırak (fare ve dokunmatik)
+    var TS = { oynadi: false };
+    M.querySelector(".ar-mini-b").addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var r = M.getBoundingClientRect();
+      TS = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, oynadi: false };
+      this.setPointerCapture(e.pointerId);
+    });
+    M.querySelector(".ar-mini-b").addEventListener("pointermove", function (e) {
+      if (TS.id !== e.pointerId) return;
+      if (!TS.oynadi && Math.abs(e.clientX - TS.x0) + Math.abs(e.clientY - TS.y0) < 5) return;
+      TS.oynadi = true; M.classList.add("tas");
+      konumla(e.clientX - TS.dx, e.clientY - TS.dy);
+      e.preventDefault();
+    });
+    function birak(e) {
+      if (TS.id !== e.pointerId) return;
+      TS.id = null; M.classList.remove("tas");
+      if (TS.oynadi) { kn = [parseFloat(M.style.left), parseFloat(M.style.top)]; yaz("arMiniKonum", kn); setTimeout(function () { TS.oynadi = false; }, 0); }
+    }
+    M.querySelector(".ar-mini-b").addEventListener("pointerup", birak);
+    M.querySelector(".ar-mini-b").addEventListener("pointercancel", birak);
+  };
+
   window.AcarRafOrtak = O;
 })();
 </script>
@@ -868,14 +976,8 @@
     '<div class="rh-t"><div><div class="lb" id="rh-tl"></div><div class="big" id="rh-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="rh-btn"><button type="button" class="rh-pdf" id="rh-pdf">PDF olarak indir</button>' +
     '<button type="button" class="rh-wa" id="rh-wa">WhatsApp ile sipariş ver</button></div></div></div>';
-  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
-  (function () {
-    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("rh-k"); });
-    if (kk[2]) R.insertBefore(kk[2], kk[0]);
-    [].filter.call(R.children, function (e) { return e.classList.contains("rh-k"); }).forEach(function (e, n) {
-      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
-    });
-  })();
+  // yerleşim çizimi: sayfa kaydırılınca yanda küçük, taşınabilir bir pencerede de görünür
+  if (window.AcarRafOrtak && window.AcarRafOrtak.mini) window.AcarRafOrtak.mini(R, "rh-ws");
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }
@@ -1309,14 +1411,8 @@
     '<div class="rk-t"><div><div class="lb">Toplam (KDV dahil)</div><div class="big" id="rk-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="rk-btn"><button type="button" class="rk-pdf" id="rk-pdf">PDF olarak indir</button>' +
     '<button type="button" class="rk-wa" id="rk-wa">WhatsApp ile sipariş ver</button></div></div></div>';
-  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
-  (function () {
-    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("rk-k"); });
-    if (kk[1]) R.insertBefore(kk[1], kk[0]);
-    [].filter.call(R.children, function (e) { return e.classList.contains("rk-k"); }).forEach(function (e, n) {
-      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
-    });
-  })();
+  // yerleşim çizimi: sayfa kaydırılınca yanda küçük, taşınabilir bir pencerede de görünür
+  if (window.AcarRafOrtak && window.AcarRafOrtak.mini) window.AcarRafOrtak.mini(R, "rk-ws");
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }
@@ -1853,14 +1949,8 @@
     '<div class="mk-t"><div><div class="lb">Toplam (KDV dahil)</div><div class="big" id="mk-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="mk-btn"><button type="button" class="mk-pdf" id="mk-pdf">PDF olarak indir</button>' +
     '<button type="button" class="mk-wa" id="mk-wa">WhatsApp ile sipariş ver</button></div></div></div>';
-  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
-  (function () {
-    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("mk-k"); });
-    if (kk[2]) R.insertBefore(kk[2], kk[0]);
-    [].filter.call(R.children, function (e) { return e.classList.contains("mk-k"); }).forEach(function (e, n) {
-      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
-    });
-  })();
+  // yerleşim çizimi: sayfa kaydırılınca yanda küçük, taşınabilir bir pencerede de görünür
+  if (window.AcarRafOrtak && window.AcarRafOrtak.mini) window.AcarRafOrtak.mini(R, "mk-ws");
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }
@@ -3133,14 +3223,8 @@
     '<div class="mg-t"><div><div class="lb">Toplam' + KDV + '</div><div class="big" id="mg-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="mg-btn"><button type="button" class="mg-pdf" id="mg-pdf">PDF olarak indir</button>' +
     '<button type="button" class="mg-wa" id="mg-wa">WhatsApp ile sipariş ver</button></div></div></div>';
-  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
-  (function () {
-    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("mg-k"); });
-    if (kk[3]) R.insertBefore(kk[3], kk[0]);
-    [].filter.call(R.children, function (e) { return e.classList.contains("mg-k"); }).forEach(function (e, n) {
-      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
-    });
-  })();
+  // yerleşim çizimi: sayfa kaydırılınca yanda küçük, taşınabilir bir pencerede de görünür
+  if (window.AcarRafOrtak && window.AcarRafOrtak.mini) window.AcarRafOrtak.mini(R, "mg-ws");
 
   function $(id) { return document.getElementById(id); }
   function cm(n) { return (Math.round(n * 10) / 10).toLocaleString("tr-TR"); }
