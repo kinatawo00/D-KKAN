@@ -5,9 +5,9 @@
     if (!kok) return;
     var ok = kok.dataset.ok;
     if (ok && ok !== "s") return;
-    if (ok === "s" && +kok.dataset.v > 29964304) return; // sayfa daha yeni: eski uygulama dokunmaz
+    if (ok === "s" && +kok.dataset.v > 29965589) return; // sayfa daha yeni: eski uygulama dokunmaz
     kok.dataset.ok = "1";
-    kok.dataset.v = "29964304";
+    kok.dataset.v = "29965589";
     kok.innerHTML = "<div id=\"raf-secim\">\n  <p class=\"rs-etiket\">Raf konfigüratörü</p>\n  <h2 class=\"rs-bas\">Kendi Rafını Kendin Hesapla</h2>\n  <p class=\"rs-alt\">İhtiyacınıza uygun raf sistemini seçin, ölçülerinizi belirleyin ve fiyatınızı anında hesaplayın.</p>\n  <div class=\"rs-kartlar\">\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"celik\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-celik.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Çelik Raf Hesapla</b>\n      <span class=\"rs-acik\">Arşiv, depo ve ev kullanımı için modüler, cıvatalı çelik raf sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"rack\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-rack.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Hafif Rack Hesapla</b>\n      <span class=\"rs-acik\">Yüksek taşıma kapasitesine sahip traversli depolama sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"market\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-market.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Market Rafı Hesapla</b>\n      <span class=\"rs-acik\">Market ve perakende alanları için modüler teşhir sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n    <button type=\"button\" class=\"rs-kart\" data-sec=\"magaza\">\n      <span class=\"rs-gorsel\"><img src=\"https://cdn.jsdelivr.net/gh/kinatawo00/D-KKAN@ccr-0392e0ab-f5pjug/ikonlar/raf-magaza.svg\" alt=\"\" width=\"400\" height=\"300\" decoding=\"async\"></span>\n      <b>Mağaza Sistemleri</b>\n      <span class=\"rs-acik\">Giyim mağazaları ve butiklere özel modüler duvar sistemleri.</span>\n      <span class=\"rs-cta\"><span>Hesaplamaya Başla</span><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M14 6.5l5.5 5.5-5.5 5.5\"/></svg></span>\n    </button>\n  </div>\n  <div class=\"rs-ust\" hidden><button type=\"button\" class=\"rs-geri\">&larr; Raf tipini değiştir</button><span class=\"rs-secili\"></span></div>\n  <div class=\"rs-panel\" data-panel=\"celik\" hidden>\n<div id=\"raf-hesap\">Raf hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"rack\" hidden>\n<div id=\"rack-hesap\">Hafif rack hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"market\" hidden>\n<div id=\"market-hesap\">Market rafı hesaplayıcı yükleniyor...</div>\n\n  </div>\n  <div class=\"rs-panel\" data-panel=\"magaza\" hidden>\n<div id=\"magaza-hesap\">Mağaza sistemleri hesaplayıcı yükleniyor...</div>\n\n  </div>\n</div>";
 
 /* Fiyat teklifi PDF: hesaplayıcı sonucunu çizimler ve fiyat dökümüyle PDF dosyası olarak indirir (html2pdf).
@@ -846,6 +846,14 @@
     '<div class="rh-t"><div><div class="lb" id="rh-tl"></div><div class="big" id="rh-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="rh-btn"><button type="button" class="rh-pdf" id="rh-pdf">PDF olarak indir</button>' +
     '<button type="button" class="rh-wa" id="rh-wa">WhatsApp ile sipariş ver</button></div></div></div>';
+  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
+  (function () {
+    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("rh-k"); });
+    if (kk[2]) R.insertBefore(kk[2], kk[0]);
+    [].filter.call(R.children, function (e) { return e.classList.contains("rh-k"); }).forEach(function (e, n) {
+      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
+    });
+  })();
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }
@@ -1276,6 +1284,14 @@
     '<div class="rk-t"><div><div class="lb">Toplam (KDV dahil)</div><div class="big" id="rk-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="rk-btn"><button type="button" class="rk-pdf" id="rk-pdf">PDF olarak indir</button>' +
     '<button type="button" class="rk-wa" id="rk-wa">WhatsApp ile sipariş ver</button></div></div></div>';
+  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
+  (function () {
+    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("rk-k"); });
+    if (kk[1]) R.insertBefore(kk[1], kk[0]);
+    [].filter.call(R.children, function (e) { return e.classList.contains("rk-k"); }).forEach(function (e, n) {
+      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
+    });
+  })();
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }
@@ -1809,6 +1825,14 @@
     '<div class="mk-t"><div><div class="lb">Toplam (KDV dahil)</div><div class="big" id="mk-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="mk-btn"><button type="button" class="mk-pdf" id="mk-pdf">PDF olarak indir</button>' +
     '<button type="button" class="mk-wa" id="mk-wa">WhatsApp ile sipariş ver</button></div></div></div>';
+  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
+  (function () {
+    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("mk-k"); });
+    if (kk[2]) R.insertBefore(kk[2], kk[0]);
+    [].filter.call(R.children, function (e) { return e.classList.contains("mk-k"); }).forEach(function (e, n) {
+      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
+    });
+  })();
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }
@@ -3069,6 +3093,14 @@
     '<div class="mg-t"><div><div class="lb">Toplam' + KDV + '</div><div class="big" id="mg-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="mg-btn"><button type="button" class="mg-pdf" id="mg-pdf">PDF olarak indir</button>' +
     '<button type="button" class="mg-wa" id="mg-wa">WhatsApp ile sipariş ver</button></div></div></div>';
+  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
+  (function () {
+    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("mg-k"); });
+    if (kk[3]) R.insertBefore(kk[3], kk[0]);
+    [].filter.call(R.children, function (e) { return e.classList.contains("mg-k"); }).forEach(function (e, n) {
+      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
+    });
+  })();
 
   function $(id) { return document.getElementById(id); }
   function cm(n) { return (Math.round(n * 10) / 10).toLocaleString("tr-TR"); }

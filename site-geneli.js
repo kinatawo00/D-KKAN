@@ -36,14 +36,14 @@
     ".ar-teklif a.ar-wa{background:#25d366;color:#fff}",
     ".ar-teklif a.ar-tel{background:#2f3338;color:#fff}",
     // "Kendi Rafını Kendin Hesapla" düğmesi (panel kodundaki satır içi stilin üzerine)
-    "#rh-buton{margin:20px auto!important;max-width:620px;padding:0 4px}",
+    "#rh-buton{margin:0 auto!important;max-width:628px;padding:0}",   // iç kutu zaten boşluklu: ilk görünümle aynı ölçü
     // düğme: kategori açıklamasındaki (satır içi stilli) bağlantı veya #rh-buton; JS gelmeden de yeni görünümde
     "a.ar-rh,#divCenterBlock a[href=\"/raf-hesaplama\"][style],#rh-buton>a{display:flex!important;align-items:center;gap:16px;width:100%;max-width:620px;margin:8px auto!important;box-sizing:border-box;text-align:left;padding:16px 18px!important;border-radius:16px!important;",
     "background:linear-gradient(135deg,#2c322f 0%,#1d211f 100%)!important;color:#fff!important;font-size:17px!important;font-weight:800!important;text-decoration:none!important;",
-    "box-shadow:0 10px 28px -12px rgba(29,33,31,.55);border:1px solid rgba(255,255,255,.06);transition:transform .2s ease,box-shadow .2s ease}",
+    "box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 10px 28px -12px rgba(29,33,31,.55);border:0!important;transition:transform .2s ease,box-shadow .2s ease}",
     "a.ar-rh:hover,a.ar-rh:focus-visible{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(29,33,31,.6)}",
     "a.ar-rh:focus-visible{outline:3px solid #e2701f;outline-offset:3px}",
-    "#divCenterBlock a[href=\"/raf-hesaplama\"][style]+div,a.ar-rh+div,#rh-buton>div{display:none!important}",
+    "#divCenterBlock a[href=\"/raf-hesaplama\"][style]+div,a.ar-rh+div,#rh-buton>a+div{display:none!important}",   // yalnızca eski düğmenin alt yazısı gizlenir
     ".ar-rh-ik{flex:none;width:52px;height:52px;border-radius:14px;background:#e2701f;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}",
     ".ar-rh-ik svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
     ".ar-rh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;line-height:1.25}",
@@ -347,6 +347,21 @@
     ".ar-alt>.ar-ana-ic>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:1px solid var(--ci);padding:24px 0 clamp(36px,5vw,64px)}",
     ".ar-m{font-size:14px;line-height:1.45;color:var(--gr)}.ar-m b{display:block;color:var(--an);font-size:16px;margin-bottom:3px}.ar-m a{color:var(--an)!important;font-weight:700;text-decoration:underline!important}",
     /* tablet ve mobil */
+    /* kendi rafını kendin hesapla: hesaplayıcı kartları (hero altında) */
+    ".ar-rhk-e{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px;color:#e2701f;font-size:13px;font-weight:700;letter-spacing:.32em;text-transform:uppercase}",
+    ".ar-rhk-e:before,.ar-rhk-e:after{content:'';width:56px;height:1px;background:currentColor;opacity:.55}",
+    ".ar-rhk h2{margin:0;font-size:clamp(28px,2.8vw,40px);font-weight:900;line-height:1.12;letter-spacing:-.02em;text-align:center;color:var(--an)}",
+    ".ar-rhk-a{max-width:760px;margin:12px auto 0;font-size:clamp(15px,1.2vw,18px);line-height:1.55;color:var(--gr);text-align:center}",
+    ".ar-rhk-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:32px}",
+    ".ar-rhk-k{display:flex;flex-direction:column;box-sizing:border-box;padding:18px;border-radius:18px;background:#fff;border:1px solid #e7e2d8;color:var(--an)!important;text-decoration:none!important;transition:transform .2s,box-shadow .2s,border-color .2s}",
+    ".ar-rhk-k:hover{transform:translateY(-4px);border-color:#e2701f;box-shadow:0 16px 36px -18px rgba(37,42,39,.45)}",
+    ".ar-rhk-r{display:block;aspect-ratio:4/3;border-radius:12px;background:#EAE5DB;overflow:hidden}.ar-rhk-r img{display:block;width:100%;height:100%;object-fit:contain}",
+    ".ar-rhk-k b{display:block;margin:18px 0 8px;font-size:clamp(19px,1.6vw,24px);font-weight:900;line-height:1.2}",
+    ".ar-rhk-k span.ar-rhk-t{display:block;flex:1;font-size:15px;line-height:1.5;color:var(--gr)}",
+    ".ar-rhk-c{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:13px 18px;border-radius:10px;border:1.5px solid #e2701f;color:#e2701f;font-weight:800;font-size:15px;transition:background .2s,color .2s}",
+    ".ar-rhk-c svg{width:20px;height:20px}.ar-rhk-k:hover .ar-rhk-c{background:#e2701f;color:#fff}",
+    "@media (max-width:1100px){.ar-rhk-g{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    "@media (max-width:760px){.ar-rhk-g{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}.ar-rhk-g::-webkit-scrollbar{display:none}.ar-rhk-k{scroll-snap-align:start}.ar-rhk-e:before,.ar-rhk-e:after{width:28px}}",
     "@media (max-width:1100px){.ar-kat-g{grid-template-columns:repeat(4,minmax(0,1fr))}.ar-ur-yol{grid-auto-columns:calc((100% - 32px)/3)}}",
     "@media (max-width:860px){.ar-3d-k{grid-template-columns:minmax(0,1fr)}.ar-sur{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}.ar-alt>.ar-ana-ic>div{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-sc-g{grid-template-columns:repeat(2,minmax(0,1fr))}}",
     "@media (max-width:760px){",
@@ -393,6 +408,19 @@
       '<div class="ar-hero-b"><a class="ar-btn" href="#kategoriler">Ürünleri keşfet</a>' +
       '<a class="ar-btn" target="_blank" rel="noopener" href="' + wa("Merhaba, projemi planlamak istiyorum.") + '">Projenizi planlayalım</a></div></div>' +
       '<div class="ar-hero-g">' + (hb && hb.link ? '<a href="' + kac(hb.link) + '">' + heroImg + "</a>" : heroImg) + "</div></div>", "Ana banner");
+
+    // kendi rafını kendin hesapla: dört hesaplayıcıya doğrudan giden kartlar
+    var rhkOk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/></svg>';
+    var rhk = bolum("ar-rhk", '<div id="raf-hesapla" style="scroll-margin-top:90px"><p class="ar-rhk-e">Raf konfigüratörü</p><h2>Kendi Rafını Kendin Hesapla</h2>' +
+      '<p class="ar-rhk-a">İhtiyacınıza uygun raf sistemini seçin, ölçülerinizi belirleyin ve fiyatınızı anında hesaplayın.</p><div class="ar-rhk-g">' + [
+        ["raf-celik.svg", "Çelik Raf Hesapla", "Arşiv, depo ve ev kullanımı için modüler, cıvatalı çelik raf sistemleri.", "celik-raf"],
+        ["raf-rack.svg", "Hafif Rack Hesapla", "Yüksek taşıma kapasitesine sahip traversli depolama sistemleri.", "hafif-rack"],
+        ["raf-market.svg", "Market Rafı Hesapla", "Market ve perakende alanları için modüler teşhir sistemleri.", "market-rafi"],
+        ["raf-magaza.svg", "Mağaza Sistemleri", "Giyim mağazaları ve butiklere özel modüler duvar sistemleri.", "magaza-sistemleri"]
+      ].map(function (x) {
+        return '<a class="ar-rhk-k" href="/raf-hesaplama#' + x[3] + '"><span class="ar-rhk-r"><img loading="lazy" decoding="async" width="400" height="300" alt="" src="' + KAYNAK + "ikonlar/" + x[0] + '"></span>' +
+          "<b>" + x[1] + '</b><span class="ar-rhk-t">' + x[2] + '</span><span class="ar-rhk-c">Hesaplamaya Başla' + rhkOk + "</span></a>";
+      }).join("") + "</div></div>", "Kendi rafını kendin hesapla");
 
     var kat = [
       ["t:luks-ayarli-askilik-frenli-tekerlekli--e7-2b6.png", "Askılıklar", "/tekerlekli-esek-askiliklar"],
@@ -497,7 +525,7 @@
       '<div class="ar-m"><b>Toptan ve proje siparişi</b>Size özel fiyat teklifi</div>' +
       '<div class="ar-m"><b>Bize ulaşın</b><a target="_blank" rel="noopener" href="' + wa("Merhaba, ürünleriniz hakkında bilgi almak istiyorum.") + '">WhatsApp</a> · <a href="tel:' + AYAR.telefonLink + '">' + AYAR.telefon + "</a></div>" +
       "</div>");
-    return { hizli: hizli, hero: hero, kat: kategori, seckin: seckin, studyo: studyo, magaza: magaza, sektor: sektor, surec: surec, proje: proje, alt: alt };
+    return { hizli: hizli, hero: hero, rhk: rhk, kat: kategori, seckin: seckin, studyo: studyo, magaza: magaza, sektor: sektor, surec: surec, proje: proje, alt: alt };
   }
 
   // 3D görselleri için kaydırıcı: oklar, sayaç, klavye
@@ -679,7 +707,7 @@
     document.body.classList.add("ar-ana");
     var B = anaBolumler(panelBloklari(kap).P);
     panelBloklariniGizle();
-    [B.kat, B.hero, B.hizli].forEach(function (b) { kap.insertBefore(b, kap.firstChild); });
+    [B.kat, B.rhk, B.hero, B.hizli].forEach(function (b) { kap.insertBefore(b, kap.firstChild); });
     var kd = B.kat.querySelector(".ar-kat-d"), kg = B.kat.querySelector(".ar-kat-g");
     if (kd) kd.addEventListener("click", function () { kg.classList.add("ar-hepsi"); kd.style.display = "none"; });
     sliderKur(B.studyo);

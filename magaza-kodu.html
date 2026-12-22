@@ -250,6 +250,14 @@
     '<div class="mg-t"><div><div class="lb">Toplam' + KDV + '</div><div class="big" id="mg-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="mg-btn"><button type="button" class="mg-pdf" id="mg-pdf">PDF olarak indir</button>' +
     '<button type="button" class="mg-wa" id="mg-wa">WhatsApp ile sipariş ver</button></div></div></div>';
+  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
+  (function () {
+    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("mg-k"); });
+    if (kk[3]) R.insertBefore(kk[3], kk[0]);
+    [].filter.call(R.children, function (e) { return e.classList.contains("mg-k"); }).forEach(function (e, n) {
+      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
+    });
+  })();
 
   function $(id) { return document.getElementById(id); }
   function cm(n) { return (Math.round(n * 10) / 10).toLocaleString("tr-TR"); }

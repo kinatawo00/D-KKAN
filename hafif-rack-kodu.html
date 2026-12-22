@@ -124,6 +124,14 @@
     '<div class="rk-t"><div><div class="lb">Toplam (KDV dahil)</div><div class="big" id="rk-tt"></div><div class="lb">Montaj ve nakliye dahil değildir.</div></div>' +
     '<div class="rk-btn"><button type="button" class="rk-pdf" id="rk-pdf">PDF olarak indir</button>' +
     '<button type="button" class="rk-wa" id="rk-wa">WhatsApp ile sipariş ver</button></div></div></div>';
+  // yerleşim (çizim) bölümü en üstte: yapılan değişiklikler hemen görülsün; bölüm numaraları yeniden sıralanır
+  (function () {
+    var kk = [].filter.call(R.children, function (e) { return e.classList.contains("rk-k"); });
+    if (kk[1]) R.insertBefore(kk[1], kk[0]);
+    [].filter.call(R.children, function (e) { return e.classList.contains("rk-k"); }).forEach(function (e, n) {
+      var h = e.querySelector("h3"); if (h) h.textContent = h.textContent.replace(/^\d+\./, (n + 1) + ".");
+    });
+  })();
 
   function $(id) { return document.getElementById(id); }
   function tl(n) { return n.toLocaleString("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }); }
