@@ -3007,6 +3007,15 @@
     P + " .mg-un{display:flex;flex-direction:column;gap:4px;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;margin:0;font-size:13px;color:var(--mut)}",
     P + " .mg-un span{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}",
     P + " .mg-un i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a);color:#fff;font-style:normal;font-size:12px}",
+    P + " .mg-pc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:4px}",
+    P + " .mg-pr{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:8px;background:#f6f5f2}",
+    P + " .mg-pr small{font-size:11px;font-weight:700;color:var(--mut)}",
+    P + " .mg-pr b{font-size:15px;color:var(--ink);line-height:1}",
+    P + " .mg-pr button{width:30px;height:26px;min-height:0;padding:0;margin:0;border:1px solid #cfcfcf;border-radius:6px;background:#fff;color:var(--ink);font-size:15px;line-height:1;cursor:pointer}",
+    P + " .mg-pr button:disabled{opacity:.35;cursor:default}",
+    P + " .mg-pr.mg-pk{opacity:.5}",
+    P + " .mg-ps{grid-column:1/-1;margin:2px 0 0;padding:6px;border:0;background:none;color:var(--a);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}",
+    P + " .mg-oz{font-style:normal;font-size:11px;font-weight:700;color:var(--a);background:#fff5ee;border-radius:6px;padding:1px 6px}",
     P + " .mg-un select{width:100%;height:38px;padding:0 8px;font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #cfcfcf;border-radius:8px;margin:0}",
     P + " .mg-hit{cursor:pointer}",
     P + " .mg-eg{border-top:1px dashed var(--ln);padding-top:10px;margin-top:10px}",
@@ -3155,7 +3164,17 @@
     yer: null                                  // [duvar][parça] -> [{ g: genişlik, m: model }] (soldan sağa üniteler)
   };
   function G() { return AYAR.genislikler; }
-  function MP(k) { var pc = AYAR.modeller[k || S.model].parca; return { ab1: pc.ab1 || 0, baston: pc.baston || 0, kanca: pc.kanca || 0, ub1: pc.ub1 || 0, raf: pc.raf || 0, rafKolu: pc.rafKolu || 0 }; }
+  // k: model adı ya da ünite ({ m: model, oz: elle değiştirilmiş parça sayıları }); raf kolu = 2 × raf, AB1 yoksa baston / kanca olmaz
+  var PARCALAR = [["ab1", "AB1", 5], ["baston", "Baston", 30], ["kanca", "Kanca", 50], ["ub1", "UB1", 5], ["raf", "Raf", 6]];
+  function MP(k) {
+    if (k && typeof k === "object") {
+      if (!k.oz) return MP(k.m);
+      var o = { ab1: k.oz.ab1 || 0, baston: k.oz.baston || 0, kanca: k.oz.kanca || 0, ub1: k.oz.ub1 || 0, raf: k.oz.raf || 0 };
+      if (!o.ab1) { o.baston = 0; o.kanca = 0; }
+      o.rafKolu = o.raf * 2;
+      return o;
+    }
+    var pc = AYAR.modeller[k || S.model].parca; return { ab1: pc.ab1 || 0, baston: pc.baston || 0, kanca: pc.kanca || 0, ub1: pc.ub1 || 0, raf: pc.raf || 0, rafKolu: pc.rafKolu || 0 }; }
   // ekstralar dahil ünite parçaları: AB1 borulu ünitelere ekstra baston / kanca, istenirse her üniteye en üste 1 raf + 2 raf kolu
   function UP(k) {
     var m = MP(k);
@@ -3338,7 +3357,7 @@
     var x = p.bas, dikmeler = [], sistemler = [];
     if (p.u.length) {
       dikmeler.push(x); x += pf();
-      p.u.forEach(function (u, k) { sistemler.push({ x: x, g: u.g, m: u.m, k: k }); x += u.g; dikmeler.push(x); x += pf(); });
+      p.u.forEach(function (u, k) { sistemler.push({ x: x, g: u.g, m: u.m, oz: u.oz, k: k }); x += u.g; dikmeler.push(x); x += pf(); });
     }
     return { dikmeler: dikmeler, sistemler: sistemler };
   }
@@ -3355,9 +3374,9 @@
         if (AYAR.dikmeler[tp].kafes) { kafesSay += p.u.length; kafesDizi++; }
         if (AYAR.dikmeler[tp].serbest) p.u.forEach(function (u) { bag[u.g] = (bag[u.g] || 0) + 2; });
         p.u.forEach(function (u) {
-          var m = UP(u.m);
+          var m = UP(u);
           // kafes sistemde modelin kendi parçaları kafes fiyatına dahildir; yalnızca seçilen ekstralar (ekstra baston / kanca / üst raf) ayrıca sayılır
-          if (AYAR.dikmeler[tp].kafes) { var mb = MP(u.m); Object.keys(m).forEach(function (k) { m[k] -= mb[k]; }); }
+          if (AYAR.dikmeler[tp].kafes) { var mb = MP(u.m); Object.keys(m).forEach(function (k) { m[k] = Math.max(0, m[k] - mb[k]); }); }
           if (cesanVar(sira)) cesan[u.g] = (cesan[u.g] || 0) + 1;
           if (kubbeVar(sira)) kubbe[u.g] = (kubbe[u.g] || 0) + 1;
           sira++;
@@ -3461,13 +3480,13 @@
         var kz = konumlar(p);
         kz.sistemler.forEach(function (u) {
           var a0 = u.x, a1 = u.x + u.g;
-          var m = UP(u.m);
+          var m = UP(u);
           if (cesanVar(dsr++)) s += line(P2(a0, S.kulak - 2)[0], P2(a0, S.kulak - 2)[1], P2(a1, S.kulak - 2)[0], P2(a1, S.kulak - 2)[1], md[0], 2, ' stroke-dasharray="3 2"');
           if (m.raf) s += poly([P2(a0, z0), P2(a1, z0), P2(a1, z0 + O.rafDerinlik), P2(a0, z0 + O.rafDerinlik)], rf.renk, ' stroke="' + rf.kenar + '" stroke-width="1"');
           if (m.ub1) s += line(P2(a0, z0 + O.ubKol)[0], P2(a0, z0 + O.ubKol)[1], P2(a1, z0 + O.ubKol)[0], P2(a1, z0 + O.ubKol)[1], mr[0], 2.4);
           if (m.ab1) s += line(P2(a0, z0 + O.abKol)[0], P2(a0, z0 + O.abKol)[1], P2(a1, z0 + O.abKol)[0], P2(a1, z0 + O.abKol)[1], mr[0], 1.6);
           // üstten görünümde en çok parçası olan (en üstteki) AB1 borusunun baston ve kancaları
-          var ad0 = abDagit(u.m), ust = ad0.length ? ad0[ad0.length - 1] : null, tip = ust ? diz(ust.b, ust.k) : [];
+          var ad0 = abDagit(u), ust = ad0.length ? ad0[ad0.length - 1] : null, tip = ust ? diz(ust.b, ust.k) : [];
           tip.forEach(function (tp, bj) {
             var bx = a0 + (a1 - a0) * (bj + 1) / (tip.length + 1);
             var m0 = P2(bx, z0 + O.abKol), m1 = P2(bx, z0 + O.abKol + (tp === "b" ? O.baston : O.kanca));
@@ -3719,7 +3738,7 @@
       s += poly([pr(x0, ust, zf), pr(x1, ust, zf), pr(x1, alt, zf), pr(x0, alt, zf)], "url(#mg-gy" + id + ")", kc);
     }
     sistemler.forEach(function (u) {
-      var x0 = u.x, x1 = u.x + u.g, m = MP(u.m), yk = yukseklikler(m), rafH = yk.raf.slice(), ubH = yk.ub;
+      var x0 = u.x, x1 = u.x + u.g, m = MP(u), yk = yukseklikler(m), rafH = yk.raf.slice(), ubH = yk.ub;
       if (S.ustRaf) { rafH.push(S.boy - 3); m.raf += 1; }        // isteğe bağlı: dikmelerin en üstüne ekstra raf
       // raf kolları ve raflar
       // üstten bakışlı çizimde yukarıdaki parça alttakini örter: UB1 ve raflar aşağıdan yukarı sırayla çizilir
@@ -3744,7 +3763,7 @@
       });
       // AB1 (kısa kollu, üstte)
       // AB1 boruları ve üzerlerindeki bastonlar (AB1 boyunca eşit aralıkla öne doğru)
-      var dag = abDagit(u.m);
+      var dag = abDagit(u);
       yk.ab.forEach(function (hA, ai) {
         boru(x0, x1, hA, O.abKol);
         var tip = diz(dag[ai].b, dag[ai].k), za = z0 + O.abKol;
@@ -3902,7 +3921,7 @@
   function guncelle() {
     var kU = kapiDuzelt();
     var yer = tumYerlesim();
-    if (!S.yer) S.yer = yer.map(function (d) { return d.map(function (p) { return p.u.map(function (u) { return { g: u.g, m: u.m }; }); }); });
+    if (!S.yer) S.yer = yer.map(function (d) { return d.map(function (p) { return p.u.map(function (u) { return u.oz ? { g: u.g, m: u.m, oz: u.oz } : { g: u.g, m: u.m }; }); }); });
     yer = tumYerlesim();
     var uyari = kU.concat(ortaYerlestir());
     planCiz(yer);
@@ -3933,7 +3952,13 @@
         }).join("") + "</div>" +
           (p.u.length ? '<div class="mg-ul">' + p.u.map(function (u, k) {
             no++;
-            return '<label class="mg-un"><span><i>' + no + "</i>" + u.g + " cm</span>" + modelSec(i, pi, k, u.m) + "</label>";
+            var mp = MP(u), anah = i + "|" + pi + "|" + k;
+            return '<div class="mg-un"><span><i>' + no + "</i>" + u.g + " cm" + (u.oz ? ' <em class="mg-oz">özel</em>' : "") + "</span>" + modelSec(i, pi, k, u.m) +
+              '<div class="mg-pc">' + PARCALAR.map(function (q) {
+                var kapali = (q[0] === "baston" || q[0] === "kanca") && !mp.ab1;
+                return '<div class="mg-pr' + (kapali ? " mg-pk" : "") + '"><small>' + q[1] + '</small><button type="button" data-pu="' + anah + "|" + q[0] + '" data-pd="-1" aria-label="' + no + ". ünite " + q[1] + ' azalt"' + (mp[q[0]] <= 0 || kapali ? " disabled" : "") + '>−</button><b>' + mp[q[0]] +
+                  '</b><button type="button" data-pu="' + anah + "|" + q[0] + '" data-pd="1" aria-label="' + no + ". ünite " + q[1] + ' ekle"' + (mp[q[0]] >= q[2] || kapali ? " disabled" : "") + ">+</button></div>";
+              }).join("") + (u.oz ? '<button type="button" class="mg-ps" data-ps="' + anah + '">Modelin parçalarına dön</button>' : "") + "</div></div>";
           }).join("") + "</div>" : "") +
           '<p class="mg-n">Kullanılabilir: <b>' + cm(uz) + " cm</b> · Kurulum: <b>" + cm(kul) + " cm</b> (dikmeler dahil) · " +
           (kalan >= 0 ? "Boşluk: <b>" + cm(kalan) + " cm</b>" : '<span class="mg-w">' + cm(-kalan) + " cm taşıyor!</span>") + "</p>";
@@ -3978,7 +4003,7 @@
     if (S.kapi.duvar >= 0) satirlar.push("Kapı: " + (S.kapi.duvar + 1) + ". duvarda, başından " + cm(S.kapi.x) + " cm, genişlik " + cm(S.kapi.g) + " cm");
     yer.forEach(function (d, i) {
       var u = [];
-      d.forEach(function (p) { p.u.forEach(function (x) { u.push(x.g + " cm " + AYAR.modeller[x.m].ad); }); });
+      d.forEach(function (p) { p.u.forEach(function (x) { var q = MP(x); u.push(x.g + " cm " + (x.oz ? "özel (" + PARCALAR.filter(function (z) { return q[z[0]]; }).map(function (z) { return q[z[0]] + " " + z[1]; }).join(", ") + ")" : AYAR.modeller[x.m].ad)); }); });
       satirlar.push((i + 1) + ". duvar (" + cm(S.duvarlar[i].w) + " cm, " + AYAR.dikmeler[S.duvarlar[i].tip].ad + "): " + (u.join(", ") || "-"));
     });
     t.satir.forEach(function (x) { satirlar.push("• " + x.ad + ": " + x.adet + " adet"); });
@@ -4210,7 +4235,7 @@
           }
         });
         kz.sistemler.forEach(function (u) {
-          var x0 = u.x, x1 = u.x + u.g, m = MP(u.m), yk = yukseklikHesap(m), rafH = yk.raf.slice(), no = sira++;
+          var x0 = u.x, x1 = u.x + u.g, m = MP(u), yk = yukseklikHesap(m), rafH = yk.raf.slice(), no = sira++;
           if (S.ustRaf) rafH.push(S.boy - 3);
           rafH.forEach(function (hR) {
             var rk = rf.kalinlik;
@@ -4225,7 +4250,7 @@
             D3.kutu(x0, x1, Z0 + kol - 1, Z0 + kol, tb + h - 1.5, tb + h + 1.5, metalM);
           }
           yk.ub.forEach(function (hU) { boru(hU, O.ubKol); });
-          var dag = abDagit(u.m);
+          var dag = abDagit(u);
           yk.ab.forEach(function (hA, ai) {
             boru(hA, O.abKol);
             var tip = diz(dag[ai].b, dag[ai].k), za = Z0 + O.abKol, hh = tb + hA;
@@ -4373,14 +4398,14 @@
     if (e.target.name === "mg-rr") { S.rafRenk = e.target.value; kaplamaSecimi(); guncelle(); }
     if (e.target.name === "mg-md") {
       S.model = e.target.value; modelSecimi();
-      if (S.yer) S.yer.forEach(function (d) { d.forEach(function (u) { u.forEach(function (x) { x.m = S.model; }); }); });
+      if (S.yer) S.yer.forEach(function (d) { d.forEach(function (u) { u.forEach(function (x) { x.m = S.model; delete x.oz; }); }); });
       guncelle();
     }
     if (e.target.tagName === "SELECT" && e.target.dataset.dm !== undefined && e.target.value) {
-      S.yer[+e.target.dataset.dm].forEach(function (u) { u.forEach(function (x) { x.m = e.target.value; }); }); guncelle();
+      S.yer[+e.target.dataset.dm].forEach(function (u) { u.forEach(function (x) { x.m = e.target.value; delete x.oz; }); }); guncelle();
     }
     if (e.target.tagName === "SELECT" && e.target.dataset.u !== undefined) {
-      S.yer[+e.target.dataset.i][+e.target.dataset.p][+e.target.dataset.u].m = e.target.value; guncelle();
+      var su = S.yer[+e.target.dataset.i][+e.target.dataset.p][+e.target.dataset.u]; su.m = e.target.value; delete su.oz; guncelle();
     }
   });
   function menuKapat() { var m = R.querySelector(".mg-pop"); if (m) m.remove(); }
@@ -4444,7 +4469,7 @@
     var hit = e.target.closest(".mg-hit"), sec = e.target.closest(".mg-pop button");
     if (sec) {
       var pop = sec.closest(".mg-pop");
-      S.yer[+pop.dataset.i][+pop.dataset.p][+pop.dataset.u].m = sec.dataset.m;
+      var pu = S.yer[+pop.dataset.i][+pop.dataset.p][+pop.dataset.u]; pu.m = sec.dataset.m; delete pu.oz;
       menuKapat(); guncelle(); return;
     }
     menuKapat();
@@ -4460,6 +4485,23 @@
       var x = e.clientX - kr.left, y = e.clientY - kr.top;
       m.style.left = Math.max(0, Math.min(x, R.clientWidth - m.offsetWidth)) + "px";
       m.style.top = y + 8 + "px";
+      return;
+    }
+    var pb = e.target.closest("button[data-pu],button[data-ps]");
+    if (pb && R.contains(pb)) {   // ünite başına parça ekle / çıkar
+      var a = (pb.dataset.pu || pb.dataset.ps).split("|"), uu = S.yer[+a[0]] && S.yer[+a[0]][+a[1]] && S.yer[+a[0]][+a[1]][+a[2]];
+      if (!uu) return;
+      if (pb.dataset.ps) delete uu.oz;
+      else {
+        var mm = MP(uu), lim = PARCALAR.filter(function (q) { return q[0] === a[3]; })[0][2];
+        uu.oz = { ab1: mm.ab1, baston: mm.baston, kanca: mm.kanca, ub1: mm.ub1, raf: mm.raf };
+        uu.oz[a[3]] = Math.max(0, Math.min(lim, uu.oz[a[3]] + (+pb.dataset.pd)));
+        var md = MP(uu.m);
+        if (PARCALAR.every(function (q) { return uu.oz[q[0]] === md[q[0]]; })) delete uu.oz;   // modelle aynıysa özel değil
+      }
+      guncelle();
+      var geri = R.querySelector('button[data-pu="' + (pb.dataset.pu || "") + '"][data-pd="' + (pb.dataset.pd || "") + '"]');
+      if (geri && !geri.disabled) geri.focus();
       return;
     }
     var bt = e.target.closest("button[data-g]");
