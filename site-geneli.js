@@ -35,6 +35,8 @@
     ".ar-teklif a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none}",
     ".ar-teklif a.ar-wa{background:#25d366;color:#fff}",
     ".ar-teklif a.ar-tel{background:#2f3338;color:#fff}",
+    // ürün açıklamalarına yapıştırılmış el yazısı yazı tipleri (Comic Sans vb.) sitenin yazı tipiyle gösterilir
+    "[style*=\"Comic Sans\" i],[style*=\"Comic Sans\" i] *,[style*=\"cursive\" i],[style*=\"cursive\" i] *,font[face*=\"Comic\" i],font[face*=\"Comic\" i] *{font-family:inherit!important}",
     // "Kendi Rafını Kendin Hesapla" düğmesi (panel kodundaki satır içi stilin üzerine)
     "#rh-buton{margin:0 auto!important;max-width:628px;padding:0}",   // iç kutu zaten boşluklu: ilk görünümle aynı ölçü
     // düğme: kategori açıklamasındaki (satır içi stilli) bağlantı veya #rh-buton; JS gelmeden de yeni görünümde
