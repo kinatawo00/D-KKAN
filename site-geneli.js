@@ -19,6 +19,62 @@
   };
 
   var css = [
+    // ---- sağdan açılan sepet paneli (#globalLiteCart): sade, tek toplam, sabit alt kısım
+    "#globalLiteCart{background:rgba(0,0,0,.45)!important}",
+    "html body #globalLiteCart.ticimaxModal .modal-content{position:fixed!important;width:min(420px,100vw)!important;max-width:100vw!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;height:100%!important;margin:0!important;padding:0!important;border-radius:0!important}",
+    "#globalLiteCart .modal-content>.modal-close{display:none!important}",
+    "#globalLiteCart .modal-content-html,#globalLiteCart #divCartMiniContent{height:100%}",
+    "#globalLiteCart .miniCartRigth{display:flex!important;flex-direction:column;height:100%;width:100%!important;max-width:none!important;background:#fff;font-family:inherit}",
+    "#globalLiteCart .miniCartRigthHeader{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px!important;border-bottom:1px solid #eee}",
+    "#globalLiteCart .spnCartTxt{font-size:18px!important;font-weight:800!important;color:#252A27}",
+    "#globalLiteCart .header-close-btn{width:40px;height:40px;border-radius:50%;background:#f2efe9;display:flex!important;align-items:center;justify-content:center;cursor:pointer}",
+    "#globalLiteCart .miniCartRigthScroll{flex:1;min-height:0;overflow-y:auto;height:auto!important;max-height:none!important;padding:0 16px 12px!important}",
+    // tekrar eden üst toplamlar ve düğmeler, KDV hariç ara toplam, giriş düğmesi, marka ve ADET yazısı gizlenir
+    "#globalLiteCart .miniCartSubTotalVatTop,#globalLiteCart .miniCartTotalAmountTop,#globalLiteCart .miniCartTotalAmountTop+.miniCartSatir2,",
+    "#globalLiteCart .subTotalVatIncluded,#globalLiteCart .signInButton,#globalLiteCart .minimarka,#globalLiteCart .adettanim3 label,#globalLiteCart .miniCartHr{display:none!important}",
+    "#globalLiteCart .hediyeCekiBtnContent{margin:10px 0 0!important;padding:0!important;border:0!important;background:none!important}",
+    "#globalLiteCart .hediyeCekiBtnContent a{padding:10px 12px!important;border:1px dashed #d6d0c3;border-radius:10px;font-size:13.5px}",
+    // ürün satırı: solda resim, sağda ad, adet ve KDV dahil fiyat
+    "#globalLiteCart .miniCartItem{display:flex!important;flex-direction:row;gap:12px;align-items:flex-start;padding:14px 0!important;border-bottom:1px solid #f0ede9;margin:0!important;position:relative}",
+    "#globalLiteCart .miniCartItem.ar-sp-yeni{background:#f3faf4;margin:0 -16px!important;padding:14px 16px!important}",
+    "#globalLiteCart .miniCartRight{flex:none;width:84px!important;max-width:84px!important;margin:0!important;padding:0!important;float:none!important}",
+    "#globalLiteCart .miniCartRight img{width:84px!important;height:84px!important;object-fit:contain;border-radius:10px;background:#f6f4f0}",
+    "#globalLiteCart .miniCartLeft{flex:1;min-width:0;width:auto!important;margin:0!important;padding:0!important;float:none!important;display:flex;flex-direction:column;gap:8px}",
+    "#globalLiteCart .miniurunAdi a{font-size:14.5px!important;line-height:1.35;color:#252A27!important;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:28px}",
+    "#globalLiteCart .miniCartDetay{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:0!important}",
+    "#globalLiteCart .adettanim3{display:flex!important;align-items:center;border:1px solid #d6d0c3;border-radius:999px;overflow:hidden;height:36px}",
+    "#globalLiteCart .adettanim3 a{position:static!important;flex:none;margin:0!important;padding:0!important;width:36px!important;height:36px!important;display:flex!important;align-items:center;justify-content:center;border:0!important;color:#252A27!important}",
+    "#globalLiteCart .adettanim3 input{flex:none;width:40px!important;min-width:40px;height:34px!important;line-height:34px;border:0!important;text-align:center;font-weight:700;font-size:15px!important;padding:0!important;-moz-appearance:textfield;background:none!important;color:#252A27!important;-webkit-text-fill-color:#252A27;opacity:1!important;text-indent:0!important}",
+    "#globalLiteCart .adettanim3 input::-webkit-inner-spin-button,#globalLiteCart .adettanim3 input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}",
+    "#globalLiteCart .miniCartItemprice{margin:0!important;width:100%!important;text-align:right!important;float:none!important}",
+    "#globalLiteCart .miniCartItemprice .DiscountPrice{font-size:16px!important;font-weight:800!important;color:#252A27!important}",
+    "#globalLiteCart .miniCartItemprice .DiscountPrice:after{content:'KDV dahil';display:block;font-size:11px;font-weight:400;color:#888}",
+    // sil: sağ üstte çöp kutusu
+    "#globalLiteCart .miniCartButtonSil{position:absolute;top:10px;right:0}#globalLiteCart .ar-sp-yeni .miniCartButtonSil{right:16px}",
+    "#globalLiteCart .miniCartButtonSil a{display:flex!important;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-size:0!important;color:#6b665e!important;cursor:pointer}",
+    "body.ar-sp-sildi .ticimaxDialogContent{display:none!important}",
+    "#globalLiteCart .miniCartButtonSil a:hover{background:#fdecea;color:#c0392b!important}",
+    "#globalLiteCart .miniCartButtonSil a>*{display:none!important}",
+    "#globalLiteCart .miniCartButtonSil a:before{content:'';width:18px;height:18px;background:currentColor;-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6%27/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6%27/%3E%3C/svg%3E\") center/contain no-repeat}",
+    // "sepete eklendi" bildirimi
+    ".ar-sp-ok{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 14px;border-radius:10px;background:#e8f6ec;color:#1e7b3a;font-weight:700;font-size:14.5px}",
+    ".ar-sp-ok:before{content:'✓';display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1e9e4a;color:#fff;font-size:13px}",
+    // sabit alt kısım: toplam + düğmeler
+    "#globalLiteCart .ar-sp-alt{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #eee;background:#fff;box-shadow:0 -8px 20px -14px rgba(0,0,0,.25)}",
+    "#globalLiteCart .ar-sp-alt .miniCartSatir1{display:flex!important;justify-content:space-between;align-items:baseline;padding:0 0 10px!important;border:0!important;margin:0!important}",
+    "#globalLiteCart .ar-sp-alt .miniCartCol1{font-size:14px;color:#5d625e}#globalLiteCart .ar-sp-alt .miniCartCol2{font-size:22px;font-weight:900;color:#252A27}",
+    "#globalLiteCart .ar-sp-alt .miniCartSatir2{display:flex!important;flex-direction:column;gap:8px;padding:0!important;margin:0!important;border:0!important}",
+    "#globalLiteCart .ar-sp-alt .miniCartSatir2 a{display:flex!important;align-items:center;justify-content:center;height:50px;margin:0!important;border-radius:12px!important;font-size:16px!important;font-weight:800!important;text-decoration:none!important;width:100%!important}",
+    "#globalLiteCart .ar-sp-alt .miniCartSatir2 a.signInButton{display:none!important}",
+    "#globalLiteCart .ar-sp-alt .fastOrderUrlButton{background:#e2701f!important;border:0!important;color:#fff!important}",
+    "#globalLiteCart .ar-sp-alt .basketUrlButton{background:#fff!important;border:1.5px solid #252A27!important;color:#252A27!important}",
+    "#globalLiteCart .ar-sp-alt .miniCartSatir2 a span{color:inherit!important}",
+    "#globalLiteCart .ar-sp-devam{display:block;width:100%;margin:6px 0 0;padding:10px;border:0;background:none;color:#5d625e;font:inherit;font-size:14.5px;font-weight:700;text-decoration:underline;cursor:pointer}",
+    // silinen ürün: geri al bildirimi
+    ".ar-sp-geri{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483600;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:12px 12px 12px 16px;border-radius:12px;background:#252A27;color:#fff;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}",
+    ".ar-sp-geri span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".ar-sp-geri button{flex:none;border:0;border-radius:8px;padding:8px 14px;background:#e2701f;color:#fff;font:inherit;font-weight:800;cursor:pointer}",
+    "@media (min-width:761px){.ar-sp-geri{left:auto;right:440px;transform:none}}",
     // ürün sayfası: fiyat, adet ve satın alma alanları
     "body.ar-vitrin .urunDetayFiyatContainer,body.ar-vitrin #pnlFiyatlar,body.ar-vitrin #divFiyatAlanlari,body.ar-vitrin #divIndirimliFiyat,",
     "body.ar-vitrin #divIndirimsizFiyat,body.ar-vitrin #divKDVDahilFiyat,body.ar-vitrin #divHavaleFiyati,body.ar-vitrin #divTekCekimFiyati,",
@@ -911,7 +967,107 @@
     return true;
   }
 
-  function calis() { try { rhButon(); hesapBaglantisi(); hesapSayfasiErken(); } catch (e) {} try { urunSayfasi(); kartlar(); } catch (e) {} try { panelBloklariniGizle(); } catch (e) {} try { anaSayfa(); } catch (e) {} try { ekler(); } catch (e) {} }
+  // ---- SEPET PANELİ: Ticimax'ın sağdan açılan sepetini sadeleştirir
+  //  tek toplam (KDV dahil), satırlarda KDV dahil fiyat, altta sabit "Siparişi tamamla / Sepete git / Alışverişe devam et",
+  //  sepete ekleyince "Sepete eklendi" bildirimi, silince "Geri al"
+  var spEklendi = null, spGeri = null, spSildi = null;
+  function spModel() { try { return window.cart.get.model.cart.products || []; } catch (e) { return []; } }
+  function spKapat(g) {
+    var k = g.querySelector(".header-close-btn");
+    if (k) k.click(); else { g.parentNode && g.parentNode.removeChild(g); document.body.style.overflow = "auto"; document.body.classList.remove("modalOpen"); }
+  }
+  function spDuzenle(g) {
+    var sag = g.querySelector(".miniCartRigth"), sc = sag && sag.querySelector(".miniCartRigthScroll");
+    if (!sag || !sc) return;
+    var top = sc.querySelector(".miniCartTotalAmountBottom"), alt = sag.querySelector(".ar-sp-alt");
+    if (top) {
+      if (!alt) { alt = document.createElement("div"); alt.className = "ar-sp-alt"; sag.appendChild(alt); }
+      alt.innerHTML = "";
+      var btn = top.nextElementSibling;
+      alt.appendChild(top);
+      if (btn && btn.classList.contains("miniCartSatir2")) {
+        alt.appendChild(btn);
+        var fo = btn.querySelector(".fastOrderUrlButton span"); if (fo) fo.textContent = "Siparişi tamamla";
+      }
+      var c1 = top.querySelector(".miniCartCol1"); if (c1) c1.textContent = "Toplam (KDV dahil)";
+      var dv = document.createElement("button"); dv.type = "button"; dv.className = "ar-sp-devam"; dv.textContent = "Alışverişe devam et";
+      dv.addEventListener("click", function () { spKapat(g); });
+      alt.appendChild(dv);
+    } else if (alt && !sag.querySelector(".miniCartItem")) alt.parentNode.removeChild(alt);
+    // satır fiyatları: KDV dahil (Ticimax panelde KDV hariç gösteriyor)
+    var M = spModel();
+    sag.querySelectorAll(".miniCartItem").forEach(function (it) {
+      var inp = it.querySelector("input.txtMiniSepetAdet");
+      if (!inp) return;
+      var id = inp.id.replace("minisepetadet", ""), p = M.filter(function (x) { return x.basketProductId === id; })[0];
+      if (!p) return;
+      var f = it.querySelector(".DiscountPrice"), yeni = p.productTotalPriceVatIncludedStr;
+      if (f && yeni && f.textContent !== yeni) f.textContent = yeni;
+      var sil = it.querySelector(".miniCartButtonSil a");
+      if (sil && !sil.title) { sil.title = "Sepetten çıkar"; sil.setAttribute("aria-label", "Sepetten çıkar: " + p.productName); }
+      var yeniMi = spEklendi && Date.now() - spEklendi.t < 10000 && (p.variantId === spEklendi.v || p.cardId === spEklendi.k);
+      if (yeniMi !== it.classList.contains("ar-sp-yeni")) it.classList.toggle("ar-sp-yeni", yeniMi);
+    });
+    // "sepete eklendi" bildirimi (ekledikten sonraki 10 saniye)
+    var ok = sc.querySelector(".ar-sp-ok"), goster = spEklendi && Date.now() - spEklendi.t < 10000 && sag.querySelector(".miniCartItem");
+    if (goster && !ok) { ok = document.createElement("div"); ok.className = "ar-sp-ok"; ok.textContent = "Ürün sepetinize eklendi"; sc.insertBefore(ok, sc.firstChild); }
+    else if (!goster && ok) ok.parentNode.removeChild(ok);
+  }
+  function spGeriGoster(p) {
+    var eski = document.querySelector(".ar-sp-geri"); if (eski) eski.parentNode.removeChild(eski);
+    var d = document.createElement("div"); d.className = "ar-sp-geri"; d.setAttribute("role", "status");
+    d.innerHTML = "<span></span><button type=\"button\">Geri al</button>";
+    d.querySelector("span").textContent = "Ürün sepetten çıkarıldı";
+    d.querySelector("button").addEventListener("click", function () {
+      d.parentNode && d.parentNode.removeChild(d);
+      try {
+        var m = window.cart.add.createModel();
+        m.productId = p.cardId; m.variantId = p.variantId; m.piece = p.piece || 1;
+        window.cart.add.model = m; window.cart.settings.render.side = true;
+        window.cart.add.execute();
+      } catch (e) { location.href = p.productUrl || "/"; }
+    });
+    document.body.appendChild(d);
+    clearTimeout(spGeri); spGeri = setTimeout(function () { d.parentNode && d.parentNode.removeChild(d); }, 7000);
+  }
+  function sepetPaneli() {
+    if (window.cart && window.cart.add && !window.cart.add.arSarili && typeof window.cart.add.onExecuted === "function") {
+      var o = window.cart.add.onExecuted;
+      window.cart.add.onExecuted = function (n) {
+        try { if (n && !n.isError) spEklendi = { t: Date.now(), v: window.cart.add.model.variantId, k: window.cart.add.model.productId }; } catch (e) {}
+        return o.apply(this, arguments);
+      };
+      window.cart.add.arSarili = true;
+    }
+    if (!document.body.dataset.arSil) {
+      document.body.dataset.arSil = "1";
+      // silmeden önce ürün bilgisini al: silindikten sonra "Geri al" ile tekrar eklenebilsin
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("#globalLiteCart .miniCartButtonSil a");
+        if (!a) return;
+        var m = /executeClient\((\d+),\s*'([^']+)'/.exec(a.getAttribute("onclick") || "");
+        if (!m) return;
+        var p = spModel().filter(function (x) { return x.basketProductId === m[2]; })[0];
+        if (p) setTimeout(function () { spGeriGoster(p); }, 300);
+        // Ticimax'ın ortada açtığı "ürün çıkarıldı" kutusu gereksiz: altta "Geri al" bildirimi var
+        document.body.classList.add("ar-sp-sildi");
+        clearTimeout(spSildi); spSildi = setTimeout(function () { document.body.classList.remove("ar-sp-sildi"); }, 4000);
+      }, true);
+    }
+    var g = document.getElementById("globalLiteCart");
+    if (!g) return;
+    if (!g.dataset.ar) {
+      g.dataset.ar = "1";
+      // panelin dışındaki karanlık alana dokununca kapansın
+      g.addEventListener("click", function (e) { if (e.target === g) spKapat(g); });
+      var bekle = 0;
+      new MutationObserver(function () { if (!bekle) bekle = requestAnimationFrame(function () { bekle = 0; try { spDuzenle(g); } catch (e) {} }); })
+        .observe(g, { childList: true, subtree: true });
+    }
+    spDuzenle(g);
+  }
+
+  function calis() { try { sepetPaneli(); } catch (e) {} try { rhButon(); hesapBaglantisi(); hesapSayfasiErken(); } catch (e) {} try { urunSayfasi(); kartlar(); } catch (e) {} try { panelBloklariniGizle(); } catch (e) {} try { anaSayfa(); } catch (e) {} try { ekler(); } catch (e) {} }
   var zaman;
   function baslat() {
     calis();
